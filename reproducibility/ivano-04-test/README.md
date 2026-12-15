@@ -19,3 +19,39 @@ python reproducibility/ivano-04/scripts/evaluate_validation.py --checkpoint $che
 - `prediction-checks.log` records which images change class relative to the references, using the test loader's image order.
 
 Keep the test artifacts separate from the validation tables.
+
+## Independent test results
+
+The four runs were evaluated on the frozen 4,000-image test set using the [evaluation code and plan fixed before the run](https://github.com/ivano777/kan-image-iot/commit/c1a3955fe562f4c56ff36d26fef313c6d2259a19). The decision threshold was `0.37709295749664307`. The allocation `[8, 8, 16, 16]` was selected on validation. See the [selection report](../ivano-04-selection/README.md), under **Validation result**.
+
+| Configuration | Person recall | Person precision | Person F1 | LUT bytes | Remaining budget (B) | Recall vs. FP32 (pp) | Recall vs. uniform L=16 (pp) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [FP32](results/fp32.json) | 83.50% | 79.752% | 81.583% | N/A | N/A | 0.00 | -0.05 |
+| [Uniform LUT `[16, 16, 16, 16]`](results/lut_uniform_l16.json) | 83.55% | 79.761% | 81.612% | 479,040 | 0 | +0.05 | 0.00 |
+| [Uniform LUT `[8, 8, 8, 8]`](results/lut_uniform_l8.json) | 83.50% | 79.752% | 81.583% | 297,408 | 181,632 | 0.00 | -0.05 |
+| [Selected LUT `[8, 8, 16, 16]`](results/lut_selected.json) | 83.50% | 79.790% | 81.603% | 310,080 | 168,960 | 0.00 | -0.05 |
+
+Memory values count the persistent arrays of the LUT head. The confusion matrices are shown below as counts, with `person` as the positive class.
+
+| Configuration | True negatives | False positives | False negatives | True positives |
+|---|---:|---:|---:|---:|
+| FP32 | 1,576 | 424 | 330 | 1,670 |
+| Uniform LUT `[16, 16, 16, 16]` | 1,576 | 424 | 329 | 1,671 |
+| Uniform LUT `[8, 8, 8, 8]` | 1,576 | 424 | 330 | 1,670 |
+| Selected LUT `[8, 8, 16, 16]` | 1,577 | 423 | 330 | 1,670 |
+
+The selected allocation matched the recall of FP32 and the uniform `L=8` LUT. Compared with `L=8`, it removed one false positive and used 12,672 B more. Compared with the uniform `L=16` LUT, it saved 168,960 B (35.27%) and identified one fewer person, a recall difference of −0.05 percentage points. The uniform `L=16` LUT had the highest F1 on this test. The allocation chosen on validation remains `[8, 8, 16, 16]`.
+
+The [generated CSV](results/test-results.csv) contains the full metrics and comparisons.
+
+### Prediction changes
+
+The [prediction log](results/prediction-checks.txt) is the generated log saved with a `.txt` extension. It compares each run against FP32 and the uniform `L=16` LUT. For each changed decision, it records the true class, the two predicted classes and the corresponding `person` probabilities. Image indices start at 1 and follow the order in which the evaluation loader reads the test set. The table maps those indices to COCO IDs and summarizes the changes relative to FP32.
+
+| Log index | COCO ID | True class | Change relative to FP32 |
+|---:|---:|---|---|
+| 168 | 70910 | `no_person` | The selected LUT changes `person` to `no_person`, correcting a false positive. |
+| 2716 | 311092 | `person` | The uniform `L=8` LUT and the selected LUT change `person` to `no_person`, creating a false negative. |
+| 3892 | 497032 | `person` | All three LUTs change `no_person` to `person`, correcting a false negative. |
+
+The selected LUT gains one true positive and loses one relative to FP32, leaving recall unchanged. The additional correction of one false positive raises precision.
