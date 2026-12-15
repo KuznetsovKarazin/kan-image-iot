@@ -28,8 +28,10 @@ def read_plan(path):
 
 
 def validate_base(base):
-    if set(base) != BASE_FIELDS:
+    if set(base) - {"split"} != BASE_FIELDS:
         raise ValueError(f"base must contain {', '.join(sorted(BASE_FIELDS))}")
+    if base.get("split", "validation") not in ("validation", "test"):
+        raise ValueError("base.split must be validation or test")
     if not isinstance(base["validation"], str) or not base["validation"].strip():
         raise ValueError("base.validation must be a non-empty path")
     for key in ("batch_size", "lut_budget_bytes"):

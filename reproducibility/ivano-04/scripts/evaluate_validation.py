@@ -237,6 +237,7 @@ def write_table(path, reports, references):
         "lut_bytes", "remaining_budget_bytes", "recall_delta_vs_fp32_pp", "recall_delta_vs_uniform_pp",
         "precision_delta_vs_uniform_pp",
         *(column for label in references.values() for column in prediction_columns(label)),
+        "person_f1",
     )
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=fields)
@@ -290,6 +291,7 @@ def main():
     if args.prediction_references is not None and not args.config:
         parser.error("--prediction-references requires --config")
     threshold, budget = PERSON_THRESHOLD, LUT_BUDGET
+    split = "validation"
     if args.config:
         if not args.lut_kan or not args.output_dir:
             parser.error("--config requires --lut-kan and --output-dir")
@@ -317,6 +319,7 @@ def main():
         batch_size = base["batch_size"]
         threshold = base["person_threshold"]
         budget = base["lut_budget_bytes"]
+        split = base.get("split", "validation")
     else:
         validation, batch_size = args.validation, args.batch_size or 32
         runs = {"fp32": None}
@@ -349,13 +352,13 @@ def main():
         if samples is not None:
             packed_runs[name], layer_sizes[name] = prepare_lut(model, lut_files, samples, layer_cache)
             print(f"Prepared {name}, L={list(samples)}: {sum(layer_sizes[name])} B", flush=True)
-    print(f"Evaluating FP32 and {len(packed_runs)} LUT configuration(s) on {len(loader.dataset)} validation images",
+    print(f"Evaluating FP32 and {len(packed_runs)} LUT configuration(s) on {len(loader.dataset)} {split} images",
           flush=True)
     metrics, lut_metrics, checks = evaluate_heads(model, loader, packed_runs, threshold, fp32_name, references)
     uniform_recall = float(lut_metrics[uniform_name]["recall"]) if uniform_name is not None else None
     report = {
         "variant": "fp32",
-        "split": "validation",
+        "split": split,
         "checkpoint_epoch": epoch,
         "checkpoint_sha256": hashlib.sha256(args.checkpoint.read_bytes()).hexdigest(),
         "person_threshold": threshold,
@@ -364,6 +367,7 @@ def main():
         "confusion_matrix": metrics["confusion_matrix"].tolist(),
         "person_recall": float(metrics["recall"]),
         "person_precision": float(metrics["precision"]),
+        "person_f1": float(metrics["f1"]),
         "lut_bytes": None,
         "remaining_budget_bytes": None,
         "recall_delta_vs_fp32_pp": 0.0,
@@ -394,6 +398,7 @@ def main():
             confusion_matrix=result["confusion_matrix"].tolist(),
             person_recall=recall,
             person_precision=float(result["precision"]),
+            person_f1=float(result["f1"]),
             recall_delta_vs_fp32_pp=(recall - report["person_recall"]) * 100,
             recall_delta_vs_uniform_pp=(recall - uniform_recall) * 100 if uniform_recall is not None else None,
             versions={**report["versions"], "numpy": version("numpy"), "numba": version("numba")},
@@ -422,7 +427,7 @@ def main():
             path = args.output if name == "fp32" else args.lut_output
         write_report(path, result)
     if args.config:
-        write_table(args.output_dir / "validation-results.csv", reports, references)
+        write_table(args.output_dir / f"{split}-results.csv", reports, references)
         if references:
             write_prediction_log(args.output_dir / "prediction-checks.log", reports, checks, references, threshold)
 

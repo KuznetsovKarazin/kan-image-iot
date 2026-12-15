@@ -1,0 +1,12 @@
+base:
+  split: test
+  validation: data/raw/coco-pilot/images
+  batch_size: 32
+  person_threshold: 0.37709295749664307
+  lut_budget_bytes: 479040
+
+runs:
+  - {name: fp32, type: fp32}
+  - {name: lut_uniform_l16, type: lut, lut_samples: [16, 16, 16, 16]}
+  - {name: lut_uniform_l8, type: lut, lut_samples: [8, 8, 8, 8]}
+  - {name: lut_selected, type: lut, lut_samples: [8, 8, 16, 16]}
