@@ -237,7 +237,7 @@ def write_table(path, reports, references):
         "lut_bytes", "remaining_budget_bytes", "recall_delta_vs_fp32_pp", "recall_delta_vs_uniform_pp",
         "precision_delta_vs_uniform_pp",
         *(column for label in references.values() for column in prediction_columns(label)),
-        "person_f1",
+        "person_f1", "false_positives",
     )
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=fields)
@@ -245,6 +245,11 @@ def write_table(path, reports, references):
         for name, report in reports.items():
             row = {field: report.get(field) for field in fields}
             row["name"] = name
+            (_, false_positives), (false_negatives, true_positives) = report["confusion_matrix"]
+            row["false_positives"] = false_positives
+            if row["person_f1"] is None:
+                total = 2 * true_positives + false_positives + false_negatives
+                row["person_f1"] = 2 * true_positives / total if total else 0.0
             if row["lut_samples_per_segment"] is not None:
                 row["lut_samples_per_segment"] = " ".join(map(str, row["lut_samples_per_segment"]))
             writer.writerow(row)
