@@ -1,0 +1,16 @@
+Reference: lut_uniform | person threshold: 0.37709295749664307
+Reference images within 0.001 of the threshold: 8 / 4830
+Image index is one-based in validation loader order.
+fp32 | logit MAE: 0.000196851109 | changed predictions: 0 / 4830
+lut_uniform | logit MAE: 0 | changed predictions: 0 / 4830
+lut_equal_budget | logit MAE: 0.00015922883 | changed predictions: 0 / 4830
+layer1_l8 | logit MAE: 0.000592041108 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376934379 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377045572 | person -> no_person
+layer1_l32 | logit MAE: 0.000180680045 | changed predictions: 0 / 4830
+layer2_l8 | logit MAE: 0.000230924026 | changed predictions: 0 / 4830
+layer2_l32 | logit MAE: 6.15631405e-05 | changed predictions: 0 / 4830
+layer3_l8 | logit MAE: 0.000107643214 | changed predictions: 0 / 4830
+layer3_l32 | logit MAE: 4.32938896e-05 | changed predictions: 0 / 4830
+layer4_l8 | logit MAE: 0.000224247184 | changed predictions: 0 / 4830
+layer4_l32 | logit MAE: 7.51073063e-05 | changed predictions: 0 / 4830

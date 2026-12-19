@@ -1,0 +1,18 @@
+base:
+  validation: data/processed/vww_subset/val
+  batch_size: 32
+  person_threshold: 0.37709295749664307
+  lut_budget_bytes: 479040
+
+runs:
+  - {name: fp32, type: fp32}
+  - {name: lut_uniform, type: lut, lut_samples: [16, 16, 16, 16]}
+  - {name: lut_equal_budget, type: lut, lut_samples: [14, 24, 16, 16]}
+  - {name: layer1_l8, type: lut, lut_samples: [8, 16, 16, 16]}
+  - {name: layer1_l32, type: lut, lut_samples: [32, 16, 16, 16]}
+  - {name: layer2_l8, type: lut, lut_samples: [16, 8, 16, 16]}
+  - {name: layer2_l32, type: lut, lut_samples: [16, 32, 16, 16]}
+  - {name: layer3_l8, type: lut, lut_samples: [16, 16, 8, 16]}
+  - {name: layer3_l32, type: lut, lut_samples: [16, 16, 32, 16]}
+  - {name: layer4_l8, type: lut, lut_samples: [16, 16, 16, 8]}
+  - {name: layer4_l32, type: lut, lut_samples: [16, 16, 16, 32]}

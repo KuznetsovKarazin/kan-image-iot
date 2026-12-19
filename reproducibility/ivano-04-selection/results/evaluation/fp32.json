@@ -1,0 +1,42 @@
+{
+  "variant": "fp32",
+  "split": "validation",
+  "checkpoint_epoch": 49,
+  "checkpoint_sha256": "03b4132217626a7a4e3fc91813ad84ea9794152409e042569ec515c20c5d9ffc",
+  "person_threshold": 0.37709295749664307,
+  "samples": 4830,
+  "class_to_idx": {
+    "no_person": 0,
+    "person": 1
+  },
+  "confusion_matrix": [
+    [
+      1930,
+      485
+    ],
+    [
+      404,
+      2011
+    ]
+  ],
+  "person_recall": 0.832712215320911,
+  "person_precision": 0.8056891025641025,
+  "lut_bytes": null,
+  "remaining_budget_bytes": null,
+  "recall_delta_vs_fp32_pp": 0.0,
+  "recall_delta_vs_uniform_pp": 0.0,
+  "batch_size": 32,
+  "device": "cpu",
+  "versions": {
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "pykan": "0.2.8",
+    "Pillow": "13.0.0",
+    "scikit-learn": "1.9.1"
+  },
+  "precision_delta_vs_uniform_pp": 0.0,
+  "logit_mae_vs_fp32": 0.0,
+  "changed_predictions_vs_fp32": 0,
+  "logit_mae_vs_lut_uniform": 0.00019685110880569826,
+  "changed_predictions_vs_lut_uniform": 0
+}

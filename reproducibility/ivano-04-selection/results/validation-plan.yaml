@@ -1,0 +1,302 @@
+base:
+  validation: data/processed/vww_subset/val
+  batch_size: 32
+  person_threshold: 0.37709295749664307
+  lut_budget_bytes: 479040
+runs:
+- name: fp32
+  type: fp32
+- name: lut_uniform
+  type: lut
+  lut_samples:
+  - 16
+  - 16
+  - 16
+  - 16
+- name: lut_equal_budget
+  type: lut
+  lut_samples:
+  - 14
+  - 24
+  - 16
+  - 16
+- name: lut_8_8_8_8
+  type: lut
+  lut_samples:
+  - 8
+  - 8
+  - 8
+  - 8
+- name: lut_8_8_8_16
+  type: lut
+  lut_samples:
+  - 8
+  - 8
+  - 8
+  - 16
+- name: lut_8_8_8_32
+  type: lut
+  lut_samples:
+  - 8
+  - 8
+  - 8
+  - 32
+- name: lut_8_8_16_8
+  type: lut
+  lut_samples:
+  - 8
+  - 8
+  - 16
+  - 8
+- name: lut_8_8_16_16
+  type: lut
+  lut_samples:
+  - 8
+  - 8
+  - 16
+  - 16
+- name: lut_8_8_16_32
+  type: lut
+  lut_samples:
+  - 8
+  - 8
+  - 16
+  - 32
+- name: lut_8_8_32_8
+  type: lut
+  lut_samples:
+  - 8
+  - 8
+  - 32
+  - 8
+- name: lut_8_8_32_16
+  type: lut
+  lut_samples:
+  - 8
+  - 8
+  - 32
+  - 16
+- name: lut_8_8_32_32
+  type: lut
+  lut_samples:
+  - 8
+  - 8
+  - 32
+  - 32
+- name: lut_8_16_8_8
+  type: lut
+  lut_samples:
+  - 8
+  - 16
+  - 8
+  - 8
+- name: lut_8_16_8_16
+  type: lut
+  lut_samples:
+  - 8
+  - 16
+  - 8
+  - 16
+- name: lut_8_16_8_32
+  type: lut
+  lut_samples:
+  - 8
+  - 16
+  - 8
+  - 32
+- name: lut_8_16_16_8
+  type: lut
+  lut_samples:
+  - 8
+  - 16
+  - 16
+  - 8
+- name: lut_8_16_16_16
+  type: lut
+  lut_samples:
+  - 8
+  - 16
+  - 16
+  - 16
+- name: lut_8_16_16_32
+  type: lut
+  lut_samples:
+  - 8
+  - 16
+  - 16
+  - 32
+- name: lut_8_16_32_8
+  type: lut
+  lut_samples:
+  - 8
+  - 16
+  - 32
+  - 8
+- name: lut_8_16_32_16
+  type: lut
+  lut_samples:
+  - 8
+  - 16
+  - 32
+  - 16
+- name: lut_8_16_32_32
+  type: lut
+  lut_samples:
+  - 8
+  - 16
+  - 32
+  - 32
+- name: lut_8_32_8_8
+  type: lut
+  lut_samples:
+  - 8
+  - 32
+  - 8
+  - 8
+- name: lut_8_32_8_16
+  type: lut
+  lut_samples:
+  - 8
+  - 32
+  - 8
+  - 16
+- name: lut_8_32_8_32
+  type: lut
+  lut_samples:
+  - 8
+  - 32
+  - 8
+  - 32
+- name: lut_8_32_16_8
+  type: lut
+  lut_samples:
+  - 8
+  - 32
+  - 16
+  - 8
+- name: lut_8_32_16_16
+  type: lut
+  lut_samples:
+  - 8
+  - 32
+  - 16
+  - 16
+- name: lut_8_32_16_32
+  type: lut
+  lut_samples:
+  - 8
+  - 32
+  - 16
+  - 32
+- name: lut_8_32_32_8
+  type: lut
+  lut_samples:
+  - 8
+  - 32
+  - 32
+  - 8
+- name: lut_8_32_32_16
+  type: lut
+  lut_samples:
+  - 8
+  - 32
+  - 32
+  - 16
+- name: lut_8_32_32_32
+  type: lut
+  lut_samples:
+  - 8
+  - 32
+  - 32
+  - 32
+- name: lut_16_8_8_8
+  type: lut
+  lut_samples:
+  - 16
+  - 8
+  - 8
+  - 8
+- name: lut_16_8_8_16
+  type: lut
+  lut_samples:
+  - 16
+  - 8
+  - 8
+  - 16
+- name: lut_16_8_8_32
+  type: lut
+  lut_samples:
+  - 16
+  - 8
+  - 8
+  - 32
+- name: lut_16_8_16_8
+  type: lut
+  lut_samples:
+  - 16
+  - 8
+  - 16
+  - 8
+- name: lut_16_8_16_16
+  type: lut
+  lut_samples:
+  - 16
+  - 8
+  - 16
+  - 16
+- name: lut_16_8_16_32
+  type: lut
+  lut_samples:
+  - 16
+  - 8
+  - 16
+  - 32
+- name: lut_16_8_32_8
+  type: lut
+  lut_samples:
+  - 16
+  - 8
+  - 32
+  - 8
+- name: lut_16_8_32_16
+  type: lut
+  lut_samples:
+  - 16
+  - 8
+  - 32
+  - 16
+- name: lut_16_8_32_32
+  type: lut
+  lut_samples:
+  - 16
+  - 8
+  - 32
+  - 32
+- name: lut_16_16_8_8
+  type: lut
+  lut_samples:
+  - 16
+  - 16
+  - 8
+  - 8
+- name: lut_16_16_8_16
+  type: lut
+  lut_samples:
+  - 16
+  - 16
+  - 8
+  - 16
+- name: lut_16_16_8_32
+  type: lut
+  lut_samples:
+  - 16
+  - 16
+  - 8
+  - 32
+- name: lut_16_16_16_8
+  type: lut
+  lut_samples:
+  - 16
+  - 16
+  - 16
+  - 8

@@ -1,0 +1,25 @@
+Reference: fp32 | person threshold: 0.37709295749664307
+Reference images within 0.001 of the threshold: 9 / 4000
+Image index is one-based in validation loader order.
+fp32 | logit MAE: 0 | changed predictions: 0 / 4000
+lut_uniform_l16 | logit MAE: 0.000190741656 | changed predictions: 1 / 4000
+  image 3892 | true=person | p(person) 0.376993448 -> 0.377122909 | no_person -> person
+lut_uniform_l8 | logit MAE: 0.000761531978 | changed predictions: 2 / 4000
+  image 2716 | true=person | p(person) 0.378025413 -> 0.376694322 | person -> no_person
+  image 3892 | true=person | p(person) 0.376993448 -> 0.377342135 | no_person -> person
+lut_selected | logit MAE: 0.000665238574 | changed predictions: 3 / 4000
+  image 168 | true=no_person | p(person) 0.378343821 -> 0.377078474 | person -> no_person
+  image 2716 | true=person | p(person) 0.378025413 -> 0.376666993 | person -> no_person
+  image 3892 | true=person | p(person) 0.376993448 -> 0.377313226 | no_person -> person
+
+Reference: lut_uniform_l16 | person threshold: 0.37709295749664307
+Reference images within 0.001 of the threshold: 9 / 4000
+Image index is one-based in validation loader order.
+fp32 | logit MAE: 0.000190741656 | changed predictions: 1 / 4000
+  image 3892 | true=person | p(person) 0.377122909 -> 0.376993448 | person -> no_person
+lut_uniform_l16 | logit MAE: 0 | changed predictions: 0 / 4000
+lut_uniform_l8 | logit MAE: 0.000629927152 | changed predictions: 1 / 4000
+  image 2716 | true=person | p(person) 0.377707958 -> 0.376694322 | person -> no_person
+lut_selected | logit MAE: 0.000556466577 | changed predictions: 2 / 4000
+  image 168 | true=no_person | p(person) 0.378272027 -> 0.377078474 | person -> no_person
+  image 2716 | true=person | p(person) 0.377707958 -> 0.376666993 | person -> no_person

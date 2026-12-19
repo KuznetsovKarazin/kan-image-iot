@@ -1,0 +1,165 @@
+Reference: fp32 | person threshold: 0.37709295749664307
+Reference images within 0.001 of the threshold: 8 / 4830
+Image index is one-based in validation loader order.
+fp32 | logit MAE: 0 | changed predictions: 0 / 4830
+lut_uniform | logit MAE: 0.000196851109 | changed predictions: 0 / 4830
+lut_equal_budget | logit MAE: 0.000220650098 | changed predictions: 0 / 4830
+lut_8_8_8_8 | logit MAE: 0.000758570868 | changed predictions: 0 / 4830
+lut_8_8_8_16 | logit MAE: 0.000672869587 | changed predictions: 0 / 4830
+lut_8_8_8_32 | logit MAE: 0.000667235175 | changed predictions: 0 / 4830
+lut_8_8_16_8 | logit MAE: 0.000735022533 | changed predictions: 0 / 4830
+lut_8_8_16_16 | logit MAE: 0.000662881876 | changed predictions: 1 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.377087593 | person -> no_person
+lut_8_8_16_32 | logit MAE: 0.000662081178 | changed predictions: 0 / 4830
+lut_8_8_32_8 | logit MAE: 0.000731902622 | changed predictions: 0 / 4830
+lut_8_8_32_16 | logit MAE: 0.000664021039 | changed predictions: 1 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.377090096 | person -> no_person
+lut_8_8_32_32 | logit MAE: 0.000664209379 | changed predictions: 0 / 4830
+lut_8_16_8_8 | logit MAE: 0.000760946609 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376986533 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377079129 | person -> no_person
+lut_8_16_8_16 | logit MAE: 0.000697816714 | changed predictions: 1 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376966387 | person -> no_person
+lut_8_16_8_32 | logit MAE: 0.000696160266 | changed predictions: 1 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.377020389 | person -> no_person
+lut_8_16_16_8 | logit MAE: 0.000746078724 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376954883 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377015024 | person -> no_person
+lut_8_16_16_16 | logit MAE: 0.000695979884 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376934379 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377045572 | person -> no_person
+lut_8_16_16_32 | logit MAE: 0.000699259843 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376987547 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377028346 | person -> no_person
+lut_8_16_32_8 | logit MAE: 0.000744343793 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376956582 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377013266 | person -> no_person
+lut_8_16_32_16 | logit MAE: 0.000699396185 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376935899 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377043724 | person -> no_person
+lut_8_16_32_32 | logit MAE: 0.000703842706 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376988649 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377025962 | person -> no_person
+lut_8_32_8_8 | logit MAE: 0.00076775004 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376993924 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377059966 | person -> no_person
+lut_8_32_8_16 | logit MAE: 0.000709224512 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376973748 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377091199 | person -> no_person
+lut_8_32_8_32 | logit MAE: 0.000708105492 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.377027869 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377074063 | person -> no_person
+lut_8_32_16_8 | logit MAE: 0.000754631027 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376962125 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.376995504 | person -> no_person
+lut_8_32_16_16 | logit MAE: 0.000708970501 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376941592 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377025813 | person -> no_person
+lut_8_32_16_32 | logit MAE: 0.00071286897 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376994938 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377008170 | person -> no_person
+lut_8_32_32_8 | logit MAE: 0.000753367743 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376963943 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.376993775 | person -> no_person
+lut_8_32_32_16 | logit MAE: 0.000712341828 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376943290 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377023935 | person -> no_person
+lut_8_32_32_32 | logit MAE: 0.000717662041 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377454638 -> 0.376996130 | person -> no_person
+  image 3279 | true=person | p(person) 0.377093017 -> 0.377005786 | person -> no_person
+lut_16_8_8_8 | logit MAE: 0.000547146244 | changed predictions: 0 / 4830
+lut_16_8_8_16 | logit MAE: 0.000372021399 | changed predictions: 0 / 4830
+lut_16_8_8_32 | logit MAE: 0.000348395424 | changed predictions: 0 / 4830
+lut_16_8_16_8 | logit MAE: 0.000484771205 | changed predictions: 0 / 4830
+lut_16_8_16_16 | logit MAE: 0.000315854948 | changed predictions: 0 / 4830
+lut_16_8_16_32 | logit MAE: 0.000296865849 | changed predictions: 0 / 4830
+lut_16_8_32_8 | logit MAE: 0.000471216416 | changed predictions: 0 / 4830
+lut_16_8_32_16 | logit MAE: 0.000305909918 | changed predictions: 0 / 4830
+lut_16_8_32_32 | logit MAE: 0.000288201614 | changed predictions: 0 / 4830
+lut_16_16_8_8 | logit MAE: 0.000405465215 | changed predictions: 0 / 4830
+lut_16_16_8_16 | logit MAE: 0.000242157154 | changed predictions: 0 / 4830
+lut_16_16_8_32 | logit MAE: 0.000222514516 | changed predictions: 0 / 4830
+lut_16_16_16_8 | logit MAE: 0.000350335813 | changed predictions: 0 / 4830
+
+Reference: lut_uniform | person threshold: 0.37709295749664307
+Reference images within 0.001 of the threshold: 8 / 4830
+Image index is one-based in validation loader order.
+fp32 | logit MAE: 0.000196851109 | changed predictions: 0 / 4830
+lut_uniform | logit MAE: 0 | changed predictions: 0 / 4830
+lut_equal_budget | logit MAE: 0.00015922883 | changed predictions: 0 / 4830
+lut_8_8_8_8 | logit MAE: 0.000624285061 | changed predictions: 0 / 4830
+lut_8_8_8_16 | logit MAE: 0.000552722638 | changed predictions: 0 / 4830
+lut_8_8_8_32 | logit MAE: 0.000566790471 | changed predictions: 0 / 4830
+lut_8_8_16_8 | logit MAE: 0.000603178013 | changed predictions: 0 / 4830
+lut_8_8_16_16 | logit MAE: 0.000551552451 | changed predictions: 1 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.377087593 | person -> no_person
+lut_8_8_16_32 | logit MAE: 0.000575000262 | changed predictions: 0 / 4830
+lut_8_8_32_8 | logit MAE: 0.000602297947 | changed predictions: 0 / 4830
+lut_8_8_32_16 | logit MAE: 0.000558988701 | changed predictions: 1 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.377090096 | person -> no_person
+lut_8_8_32_32 | logit MAE: 0.000582102377 | changed predictions: 0 / 4830
+lut_8_16_8_8 | logit MAE: 0.00062946342 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376986533 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377079129 | person -> no_person
+lut_8_16_8_16 | logit MAE: 0.000583795774 | changed predictions: 1 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376966387 | person -> no_person
+lut_8_16_8_32 | logit MAE: 0.000603254311 | changed predictions: 1 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.377020389 | person -> no_person
+lut_8_16_16_8 | logit MAE: 0.000617419686 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376954883 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377015024 | person -> no_person
+lut_8_16_16_16 | logit MAE: 0.000592041108 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376934379 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377045572 | person -> no_person
+lut_8_16_16_32 | logit MAE: 0.000621566178 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376987547 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377028346 | person -> no_person
+lut_8_16_32_8 | logit MAE: 0.000618524209 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376956582 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377013266 | person -> no_person
+lut_8_16_32_16 | logit MAE: 0.000602886986 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376935899 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377043724 | person -> no_person
+lut_8_16_32_32 | logit MAE: 0.000631530596 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376988649 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377025962 | person -> no_person
+lut_8_32_8_8 | logit MAE: 0.000640651402 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376993924 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377059966 | person -> no_person
+lut_8_32_8_16 | logit MAE: 0.000601354037 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376973748 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377091199 | person -> no_person
+lut_8_32_8_32 | logit MAE: 0.000620913338 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.377027869 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377074063 | person -> no_person
+lut_8_32_16_8 | logit MAE: 0.00063082947 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376962125 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.376995504 | person -> no_person
+lut_8_32_16_16 | logit MAE: 0.000611058202 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376941592 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377025813 | person -> no_person
+lut_8_32_16_32 | logit MAE: 0.000640341887 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376994938 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377008170 | person -> no_person
+lut_8_32_32_8 | logit MAE: 0.000632090244 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376963943 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.376993775 | person -> no_person
+lut_8_32_32_16 | logit MAE: 0.000621939315 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376943290 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377023935 | person -> no_person
+lut_8_32_32_32 | logit MAE: 0.000650472394 | changed predictions: 2 / 4830
+  image 819 | true=no_person | p(person) 0.377348989 -> 0.376996130 | person -> no_person
+  image 3279 | true=person | p(person) 0.377286345 -> 0.377005786 | person -> no_person
+lut_16_8_8_8 | logit MAE: 0.000469496618 | changed predictions: 0 / 4830
+lut_16_8_8_16 | logit MAE: 0.000288211464 | changed predictions: 0 / 4830
+lut_16_8_8_32 | logit MAE: 0.000286307806 | changed predictions: 0 / 4830
+lut_16_8_16_8 | logit MAE: 0.000403188203 | changed predictions: 0 / 4830
+lut_16_8_16_16 | logit MAE: 0.000230924026 | changed predictions: 0 / 4830
+lut_16_8_16_32 | logit MAE: 0.0002436246 | changed predictions: 0 / 4830
+lut_16_8_32_8 | logit MAE: 0.000391345706 | changed predictions: 0 / 4830
+lut_16_8_32_16 | logit MAE: 0.000228559358 | changed predictions: 0 / 4830
+lut_16_8_32_32 | logit MAE: 0.000241874269 | changed predictions: 0 / 4830
+lut_16_16_8_8 | logit MAE: 0.000299893122 | changed predictions: 0 / 4830
+lut_16_16_8_16 | logit MAE: 0.000107643214 | changed predictions: 0 / 4830
+lut_16_16_8_32 | logit MAE: 0.000121141071 | changed predictions: 0 / 4830
+lut_16_16_16_8 | logit MAE: 0.000224247184 | changed predictions: 0 / 4830

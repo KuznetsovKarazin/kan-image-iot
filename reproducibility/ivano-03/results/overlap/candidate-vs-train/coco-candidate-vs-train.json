@@ -1,0 +1,29 @@
+{
+  "left_set": "candidate",
+  "right_set": "train",
+  "left_root": "data/raw/coco-pilot/images",
+  "right_root": "data/processed/vww_subset/train",
+  "left_count": 4000,
+  "right_count": 100000,
+  "methods": [
+    "coco_id",
+    "flickr_id",
+    "sha256"
+  ],
+  "coverage": {
+    "coco_id": {
+      "left_checked": 4000,
+      "right_checked": 100000
+    },
+    "flickr_id": {
+      "left_checked": 4000,
+      "right_checked": 100000
+    },
+    "sha256": {
+      "left_checked": 4000,
+      "right_checked": 100000
+    }
+  },
+  "match_count": 0,
+  "matches": []
+}

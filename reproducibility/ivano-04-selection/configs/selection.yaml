@@ -1,0 +1,11 @@
+base:
+  validation: data/processed/vww_subset/val
+  batch_size: 32
+  person_threshold: 0.37709295749664307
+  lut_budget_bytes: 479040
+  sample_counts: [8, 16, 32]
+
+runs:
+  - {name: fp32, type: fp32, reference: true, ranked: false}
+  - {name: lut_uniform, type: lut, lut_samples: [16, 16, 16, 16], reference: true}
+  - {name: lut_equal_budget, type: lut, lut_samples: [14, 24, 16, 16], ranked: false}

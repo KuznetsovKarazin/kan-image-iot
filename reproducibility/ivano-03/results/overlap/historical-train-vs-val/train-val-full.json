@@ -1,0 +1,11 @@
+{
+  "left_set": "train",
+  "right_set": "val",
+  "left_root": "data/processed/vww_subset/train",
+  "right_root": "data/processed/vww_subset/val",
+  "left_count": 100000,
+  "right_count": 4830,
+  "method": "sha256",
+  "match_count": 0,
+  "matches": []
+}

@@ -1,0 +1,132 @@
+{
+  "left_set": "wake-vision-test",
+  "right_set": "historical-train",
+  "left_root": "Harvard-Edge/Wake-Vision",
+  "right_root": "data/processed/vww_subset/train",
+  "left_count": 1,
+  "right_count": 2,
+  "methods": [
+    "coco_id",
+    "flickr_id",
+    "sha256",
+    "open_images_coco_csv",
+    "phash",
+    "pdq"
+  ],
+  "match_count": 1,
+  "matches": [
+    {
+      "left": "9375591809_442dd52925_o.jpg",
+      "right": "data/processed/vww_subset/train/person/COCO_train2014_000000177470.jpg",
+      "matched_by": [
+        "flickr_id",
+        "open_images_coco_csv"
+      ]
+    }
+  ],
+  "wake_vision": {
+    "dataset": "Harvard-Edge/Wake-Vision",
+    "split": "test",
+    "row_index": 248,
+    "filename": "9375591809_442dd52925_o.jpg",
+    "source_sha256": "06f551b8a72b61019728be4146211f6b38b75b9e2660ddbd8dcc895e0b253aa5",
+    "resize": [
+      128,
+      128
+    ],
+    "open_images_id": "391aabcdfa296b0f",
+    "open_images_metadata": "https://storage.googleapis.com/openimages/2018_04/test/test-images-with-rotation.csv",
+    "open_images_original_url": "https://c8.staticflickr.com/4/3768/9375591809_442dd52925_o.jpg"
+  },
+  "comparisons": [
+    {
+      "expected": "same_photo",
+      "left": "9375591809_442dd52925_o.jpg",
+      "right": "data/processed/vww_subset/train/person/COCO_train2014_000000177470.jpg",
+      "matched_by": [
+        "flickr_id",
+        "open_images_coco_csv"
+      ],
+      "checks": {
+        "coco_id": {
+          "status": "unavailable",
+          "left": null,
+          "right": 177470
+        },
+        "flickr_id": {
+          "status": "match",
+          "left": "9375591809",
+          "right": "9375591809"
+        },
+        "sha256": {
+          "status": "different",
+          "left": "56558c12c7e963b2e54980ae282a9ae913e3679d2f5bec5263300d6a1cfa0d00",
+          "right": "9dd15113864e19a5756eccbc3d8a657a2d4a69f5d32c5d00c8911cc7a7f72a42"
+        },
+        "open_images_coco_csv": {
+          "status": "match",
+          "url": "https://storage.googleapis.com/openimages/v6/OID_COCO_overlaps.csv",
+          "rows": [
+            {
+              "line": 3030,
+              "coco_id": "177470",
+              "open_images_id": "391aabcdfa296b0f"
+            }
+          ]
+        },
+        "phash": {
+          "status": "distance_only",
+          "distance": 0,
+          "bits": 64
+        },
+        "pdq": {
+          "status": "distance_only",
+          "distance": 6,
+          "bits": 256,
+          "left_quality": 100,
+          "right_quality": 100
+        }
+      }
+    },
+    {
+      "expected": "different_photo",
+      "left": "9375591809_442dd52925_o.jpg",
+      "right": "data/processed/vww_subset/train/no_person/COCO_train2014_000000000009.jpg",
+      "matched_by": [],
+      "checks": {
+        "coco_id": {
+          "status": "unavailable",
+          "left": null,
+          "right": 9
+        },
+        "flickr_id": {
+          "status": "different",
+          "left": "9375591809",
+          "right": "4622125393"
+        },
+        "sha256": {
+          "status": "different",
+          "left": "56558c12c7e963b2e54980ae282a9ae913e3679d2f5bec5263300d6a1cfa0d00",
+          "right": "56785cc3deebf20b51bedd081f63ff298c24f024fa8b1a2994c62c49bfea2e3c"
+        },
+        "open_images_coco_csv": {
+          "status": "no_csv_match",
+          "url": "https://storage.googleapis.com/openimages/v6/OID_COCO_overlaps.csv",
+          "rows": []
+        },
+        "phash": {
+          "status": "distance_only",
+          "distance": 36,
+          "bits": 64
+        },
+        "pdq": {
+          "status": "distance_only",
+          "distance": 126,
+          "bits": 256,
+          "left_quality": 100,
+          "right_quality": 100
+        }
+      }
+    }
+  ]
+}
