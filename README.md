@@ -84,14 +84,58 @@ The model consists of two main components:
 - **Accuracy**: ~82% on test set
 - **Inference Time**: ~5ms per image (batch mode) on CPU
 
+## Publications
+
+- **Sensor characterization.** Faggi et al. [Sensor-System Characterization of CNN-KAN Person Detection on Dual-Tier IoT Platforms With Uncertainty Quantification](https://doi.org/10.1109/OJIM.2026.3712887). *IEEE Open Journal of Instrumentation and Measurement* (2026).
+
+### Related research
+
+- **Quantization study.** Faggi et al. [Hybrid CNN-KAN Architectures for Ultra-Compact Person Detection on IoT Devices: A Systematic Evaluation of Quantization Strategies](https://doi.org/10.1109/ACCESS.2026.3693881). *IEEE Access* (2026).
+- **Earlier work on resource-constrained image processing.** Shaushenova et al. [Implementation of Kolmogorov–Arnold Networks for Efficient Image Processing in Resource-Constrained Internet of Things Devices](https://doi.org/10.3390/technologies13040155). *Technologies* (2025).
+
+## Reproducibility
+
+For the microcontroller measurements, see the [latency and energy artifacts at commit 1e3180c](https://github.com/KuznetsovKarazin/kan-image-iot/tree/1e3180cee1bfd613a69ae3ddd398628f500dd67a). Report the code revision, model, quantization settings and board used.
+
 ## Citation
 
+<details>
+<summary>Cite the articles (BibTeX)</summary>
+
+```bibtex
+@article{faggi2026sensor,
+  author  = {Faggi, Daniele and Kuznetsov, Oleksandr and Frontoni, Emanuele},
+  title   = {{Sensor-System Characterization of CNN-KAN Person Detection on Dual-Tier IoT
+             Platforms With Uncertainty Quantification}},
+  journal = {IEEE Open Journal of Instrumentation and Measurement},
+  year    = {2026},
+  doi     = {10.1109/OJIM.2026.3712887}
+}
+
+@article{faggi2026hybrid,
+  author  = {Faggi, Daniele and Kuznetsov, Oleksandr and Mereu, Stefano and Galdelli,
+             Alessandro and Frontoni, Emanuele and Arnesano, Marco},
+  title   = {{Hybrid CNN-KAN Architectures for Ultra-Compact Person Detection on IoT Devices: A
+             Systematic Evaluation of Quantization Strategies}},
+  journal = {IEEE Access},
+  year    = {2026},
+  doi     = {10.1109/ACCESS.2026.3693881}
+}
 ```
+
+</details>
+
+### Original KAN reference
+
+Ziming Liu, Yixuan Wang, Sachin Vaidya, Fabian Ruehle, James Halverson, Marin Soljačić, Thomas Y. Hou and Max Tegmark. [KAN: Kolmogorov-Arnold Networks](https://arxiv.org/abs/2404.19756) (2024).
+
+```bibtex
 @article{liu2024kan,
-  title={KAN: Kolmogorov-Arnold Networks},
-  author={Liu, Ricky T. Q. and Noy, Jiří and Saracchi, Riccardo and Gupta, Samar and Lavaei, Javad and Anandkumar, Anima and Abbeel, Pieter},
-  journal={arXiv preprint arXiv:2404.19756},
-  year={2024}
+  title   = {{KAN}: Kolmogorov-Arnold Networks},
+  author  = {Liu, Ziming and Wang, Yixuan and Vaidya, Sachin and Ruehle, Fabian and
+             Halverson, James and Soljačić, Marin and Hou, Thomas Y. and Tegmark, Max},
+  journal = {arXiv preprint arXiv:2404.19756},
+  year    = {2024}
 }
 ```
 
