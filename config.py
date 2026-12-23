@@ -48,6 +48,7 @@ AUGMENTATION_CONFIG = {
     'enable_random_affine': False,
     'enable_random_perspective': False,  # Enable for viewpoint diversity
     'enable_random_grayscale': False,    # Enable for lighting condition robustness
+    'random_grayscale_prob': 0.10,       # Probability of converting image to grayscale
     'mixup_alpha': 0.2,                 # Mixup regularization parameter
     'mixup_prob': 0.2,                 # Probability of applying mixup
     'cutmix_alpha': 0.1,                # CutMix regularization parameter
@@ -77,9 +78,13 @@ AUGMENTATION_CONFIG = {
 """
 # CNN Preprocessor configuration
 PREPROCESSOR_CONFIG = {
+    'preprocessor_type': 'legacy_cnn',  # Options: 'legacy_cnn', 'fastres_se', 'mbconv_se'
     'input_channels': 3,
     'output_features': 64,            # Feature dimension after preprocessing
     'conv_channels': [16, 24, 32],    # Channels in each conv layer
+    'stage_channels': None,           # Per-stage channels for fastres_se / mbconv_se
+    'se_reduction': 4,                # Squeeze-and-Excitation reduction ratio
+    'mbconv_expand_ratio': 2,         # Inverted residual expansion ratio for mbconv_se
     'kernel_size': [3, 3, 3],                 # Kernel size for convolutions
     'pool_kernel_size': 2,
     'final_pool_size': 4,             # Final spatial dimension after pooling
@@ -113,7 +118,8 @@ TRAINING_CONFIG = {
     'epochs': 50,
     'learning_rate': 0.002,
     'weight_decay': 1e-5,
-    'lr_scheduler': 'cosine',    # Options: 'reducelr', 'cosine', 'step', 'onecycle'
+    'lr_scheduler': 'cosine',    # Options: 'reducelr', 'cosine', 'warmup_cosine', 'step', 'onecycle'
+    'warmup_epochs': 0,          # Linear warmup epochs for 'warmup_cosine'
     'lr_patience': 3,            # For ReduceLROnPlateau
     'lr_factor': 0.5,            # For ReduceLROnPlateau
     'early_stopping_patience': 15,
@@ -137,7 +143,8 @@ TRAINING_CONFIG = {
     'epochs': 50,
     'learning_rate': 0.003,  # Slightly increased for use with larger batches
     'weight_decay': 1e-5,
-    'lr_scheduler': 'cosine',    # Options: 'reducelr', 'cosine', 'step', 'onecycle'
+    'lr_scheduler': 'cosine',    # Options: 'reducelr', 'cosine', 'warmup_cosine', 'step', 'onecycle'
+    'warmup_epochs': 0,          # Linear warmup epochs for 'warmup_cosine'
     'lr_patience': 3,            # For ReduceLROnPlateau
     'lr_factor': 0.5,            # For ReduceLROnPlateau
     'early_stopping_patience': 15,
@@ -169,6 +176,14 @@ def get_experiment_name():
     # Add dropout info if enabled
     if KAN_CONFIG['dropout_rate'] > 0:
         exp_name += f"_do{KAN_CONFIG['dropout_rate']}"
+    
+    # Append architecture/scheduler identifiers when deviating from legacy defaults
+    preprocessor_type = PREPROCESSOR_CONFIG.get('preprocessor_type', 'legacy_cnn')
+    if preprocessor_type != 'legacy_cnn':
+        exp_name += f"_{preprocessor_type}"
+    
+    if TRAINING_CONFIG.get('lr_scheduler', '').lower() == 'warmup_cosine':
+        exp_name += f"_wcos{TRAINING_CONFIG.get('warmup_epochs', 0)}"
     
     return exp_name
 

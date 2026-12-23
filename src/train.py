@@ -14,7 +14,8 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.optim.lr_scheduler import (
-    ReduceLROnPlateau, CosineAnnealingLR, StepLR, OneCycleLR
+    ReduceLROnPlateau, CosineAnnealingLR, StepLR, OneCycleLR,
+    LinearLR, SequentialLR
 )
 import numpy as np
 from pathlib import Path
@@ -280,7 +281,8 @@ def get_transforms(config, is_training=True):
     
     if is_training:
         transform_list = [
-            transforms.Resize((img_size, img_size))
+            transforms.Resize((img_size, img_size)),
+            transforms.RandomHorizontalFlip(p=config['horizontal_flip_prob']),
         ]
         
         # Add training-specific transforms
@@ -294,7 +296,6 @@ def get_transforms(config, is_training=True):
             )
         else:
             # Add individual transforms
-            transform_list.append(transforms.RandomHorizontalFlip(p=config['horizontal_flip_prob']))
             transform_list.append(transforms.RandomRotation(degrees=config['rotation_degrees']))
             
         if config['enable_random_perspective']:
@@ -309,7 +310,7 @@ def get_transforms(config, is_training=True):
             ))
             
         if config['enable_random_grayscale']:
-            transform_list.append(transforms.RandomGrayscale(p=0.1))
+            transform_list.append(transforms.RandomGrayscale(p=config.get('random_grayscale_prob', 0.10)))
             
         if config['random_erase_prob'] > 0:
             transform_list.append(transforms.ToTensor())
@@ -467,6 +468,19 @@ def get_scheduler(scheduler_name, optimizer, epochs, steps_per_epoch=None, **kwa
             T_max=epochs,
             eta_min=kwargs.get('min_lr', 1e-6)
         )
+    elif scheduler_name.lower() == 'warmup_cosine':
+        warmup_epochs = int(kwargs.get('warmup_epochs', TRAINING_CONFIG.get('warmup_epochs', 0)))
+        min_lr = kwargs.get('min_lr', 1e-6)
+        if warmup_epochs <= 0:
+            return CosineAnnealingLR(optimizer, T_max=max(1, epochs), eta_min=min_lr)
+        return SequentialLR(
+            optimizer,
+            [
+                LinearLR(optimizer, start_factor=0.1, end_factor=1.0, total_iters=warmup_epochs),
+                CosineAnnealingLR(optimizer, T_max=max(1, epochs - warmup_epochs), eta_min=min_lr),
+            ],
+            milestones=[warmup_epochs],
+        )
     elif scheduler_name.lower() == 'step':
         return StepLR(
             optimizer,
@@ -510,9 +524,13 @@ def _build_checkpoint_model_info(model, val_acc, val_loss, train_acc, train_loss
         'config': {
             'img_size': DATASET_CONFIG['img_size'],
             'preprocessor': {
+                'preprocessor_type': PREPROCESSOR_CONFIG.get('preprocessor_type', 'legacy_cnn'),
                 'input_channels': PREPROCESSOR_CONFIG['input_channels'],
                 'output_features': PREPROCESSOR_CONFIG['output_features'],
                 'conv_channels': PREPROCESSOR_CONFIG['conv_channels'],
+                'stage_channels': PREPROCESSOR_CONFIG.get('stage_channels', None),
+                'se_reduction': PREPROCESSOR_CONFIG.get('se_reduction', 4),
+                'mbconv_expand_ratio': PREPROCESSOR_CONFIG.get('mbconv_expand_ratio', 2),
                 'kernel_size': PREPROCESSOR_CONFIG['kernel_size'],
                 'pool_kernel_size': PREPROCESSOR_CONFIG['pool_kernel_size'],
                 'final_pool_size': PREPROCESSOR_CONFIG['final_pool_size'],
@@ -546,6 +564,7 @@ def _build_checkpoint_model_info(model, val_acc, val_loss, train_acc, train_loss
                 'enable_random_affine': AUGMENTATION_CONFIG.get('enable_random_affine', False),
                 'enable_random_perspective': AUGMENTATION_CONFIG.get('enable_random_perspective', False),
                 'enable_random_grayscale': AUGMENTATION_CONFIG.get('enable_random_grayscale', False),
+                'random_grayscale_prob': AUGMENTATION_CONFIG.get('random_grayscale_prob', 0.10),
                 'random_erase_prob': AUGMENTATION_CONFIG.get('random_erase_prob', 0.0),
                 'random_erase_scale': AUGMENTATION_CONFIG.get('random_erase_scale', (0.02, 0.33)),
                 'mixup_alpha': AUGMENTATION_CONFIG.get('mixup_alpha', 0.0),
@@ -558,6 +577,7 @@ def _build_checkpoint_model_info(model, val_acc, val_loss, train_acc, train_loss
                 'learning_rate': TRAINING_CONFIG['learning_rate'],
                 'weight_decay': TRAINING_CONFIG['weight_decay'],
                 'lr_scheduler': TRAINING_CONFIG['lr_scheduler'],
+                'warmup_epochs': TRAINING_CONFIG.get('warmup_epochs', 0),
                 'optimizer': TRAINING_CONFIG['optimizer'],
                 'label_smoothing': TRAINING_CONFIG.get('label_smoothing', 0.0),
                 'gradient_clip_val': TRAINING_CONFIG.get('gradient_clip_val', 0.0),
@@ -923,6 +943,11 @@ def setup_experiment(args):
 
 def build_model():
     """Create KANImageClassifier from the current configuration dicts."""
+    if PREPROCESSOR_CONFIG['output_features'] != KAN_CONFIG['feature_dim']:
+        raise ValueError(
+            f"PREPROCESSOR_CONFIG['output_features'] ({PREPROCESSOR_CONFIG['output_features']}) "
+            f"must equal KAN_CONFIG['feature_dim'] ({KAN_CONFIG['feature_dim']})"
+        )
     return KANImageClassifier(
         input_channels=PREPROCESSOR_CONFIG['input_channels'],
         conv_channels=PREPROCESSOR_CONFIG['conv_channels'],
@@ -938,7 +963,11 @@ def build_model():
         activation_l1=KAN_CONFIG['activation_l1'],
         stochastic_depth_rate=PREPROCESSOR_CONFIG.get('stochastic_depth_rate', 0.0),
         seed=KAN_CONFIG['seed'],
-        enable_kan_regularization=KAN_CONFIG.get('enable_kan_regularization', False)
+        enable_kan_regularization=KAN_CONFIG.get('enable_kan_regularization', False),
+        preprocessor_type=PREPROCESSOR_CONFIG.get('preprocessor_type', 'legacy_cnn'),
+        stage_channels=PREPROCESSOR_CONFIG.get('stage_channels', None),
+        se_reduction=PREPROCESSOR_CONFIG.get('se_reduction', 4),
+        mbconv_expand_ratio=PREPROCESSOR_CONFIG.get('mbconv_expand_ratio', 2),
     )
 
 def main(argv=None):
@@ -1059,6 +1088,7 @@ def main(argv=None):
     with open(analysis_dir / 'model_architecture.txt', 'w') as f:
         f.write(f"KAN Image Classifier Architecture\n")
         f.write("="*50 + "\n\n")
+        f.write(f"Preprocessor type: {PREPROCESSOR_CONFIG.get('preprocessor_type', 'legacy_cnn')}\n")
         f.write(f"Image size: {DATASET_CONFIG['img_size']}x{DATASET_CONFIG['img_size']}\n")
         f.write(f"Feature dimension: {KAN_CONFIG['feature_dim']}\n")
         f.write(f"KAN hidden dimensions: {KAN_CONFIG['hidden_dims']}\n")
@@ -1187,7 +1217,8 @@ def main(argv=None):
                 TRAINING_CONFIG['epochs'],
                 steps_per_epoch=len(fold_train_loader),
                 factor=TRAINING_CONFIG['lr_factor'],
-                patience=TRAINING_CONFIG['lr_patience']
+                patience=TRAINING_CONFIG['lr_patience'],
+                warmup_epochs=TRAINING_CONFIG.get('warmup_epochs', 0),
             )
             
             # Reset EMA if used
@@ -1242,7 +1273,8 @@ def main(argv=None):
             TRAINING_CONFIG['epochs'],
             steps_per_epoch=len(train_loader),
             factor=TRAINING_CONFIG['lr_factor'],
-            patience=TRAINING_CONFIG['lr_patience']
+            patience=TRAINING_CONFIG['lr_patience'],
+            warmup_epochs=TRAINING_CONFIG.get('warmup_epochs', 0),
         )
         
         best_val_acc = train_single_run(

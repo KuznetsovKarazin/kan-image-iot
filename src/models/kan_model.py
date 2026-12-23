@@ -126,6 +126,186 @@ class ImagePreprocessor(nn.Module):
         return x
 
 
+def _conv_bn_silu(in_channels, out_channels, stride=1):
+    """Return a Conv2d(3x3, bias=False) -> BatchNorm2d -> SiLU layer sequence."""
+    return [
+        nn.Conv2d(in_channels, out_channels, kernel_size=3, stride=stride, padding=1, bias=False),
+        nn.BatchNorm2d(out_channels),
+        nn.SiLU(inplace=True),
+    ]
+
+
+class DualPool(nn.Module):
+    """Concatenate global average and global max pooling along channels."""
+
+    def __init__(self):
+        super().__init__()
+        self.avg_pool = nn.AdaptiveAvgPool2d(1)
+        self.max_pool = nn.AdaptiveMaxPool2d(1)
+
+    def forward(self, x):
+        return torch.cat(
+            [self.avg_pool(x).flatten(1), self.max_pool(x).flatten(1)],
+            dim=1,
+        )
+
+
+def _make_projection(in_channels, output_features, dropout_rate=0.05):
+    """Build Dropout -> Linear(bias=False) -> BatchNorm1d -> Tanh projection head."""
+    return nn.Sequential(
+        nn.Dropout(dropout_rate) if dropout_rate > 0 else nn.Identity(),
+        nn.Linear(in_channels * 2, output_features, bias=False),
+        nn.BatchNorm1d(output_features),
+        nn.Tanh(),
+    )
+
+
+class SEBlock(nn.Module):
+    """Squeeze-and-Excitation channel attention block using 1x1 convolutions."""
+
+    def __init__(self, c, r=4):
+        super().__init__()
+        if r < 1:
+            raise ValueError(f"SEBlock reduction ratio must be >= 1, got {r}")
+        rc = max(1, c // r)
+        self.fc = nn.Sequential(
+            nn.AdaptiveAvgPool2d(1),
+            nn.Conv2d(c, rc, kernel_size=1, bias=True),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(rc, c, kernel_size=1, bias=True),
+            nn.Sigmoid(),
+        )
+
+    def forward(self, x):
+        return x * self.fc(x)
+
+
+class ResBasicBlock(nn.Module):
+    """Standard 3x3 residual basic block with BatchNorm2d and SiLU."""
+
+    def __init__(self, c):
+        super().__init__()
+        self.conv1 = nn.Sequential(*_conv_bn_silu(c, c, stride=1))
+        self.conv2 = nn.Sequential(
+            nn.Conv2d(c, c, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(c),
+        )
+        self.act = nn.SiLU(inplace=True)
+
+    def forward(self, x):
+        return self.act(x + self.conv2(self.conv1(x)))
+
+
+class FastResSEPreprocessor(nn.Module):
+    """SIMD-friendly 3x3 Residual Conv + final SE + DualPool + BN+Tanh preprocessor."""
+
+    DEFAULT_STAGE_CHANNELS = (16, 24, 36, 56)
+
+    def __init__(self, input_channels=3, output_features=32,
+                 stage_channels=None, se_reduction=4, dropout_rate=0.05,
+                 img_size=128):
+        super().__init__()
+        channels = (
+            self.DEFAULT_STAGE_CHANNELS
+            if stage_channels is None
+            else tuple(int(c) for c in stage_channels)
+        )
+        if len(channels) != 4 or any(c <= 0 for c in channels):
+            raise ValueError(
+                f"FastResSEPreprocessor requires 4 positive stage_channels, got {channels}"
+            )
+        c0, c1, c2, c3 = channels
+        self.stage_channels = channels
+        self.cnn = nn.Sequential(
+            *_conv_bn_silu(input_channels, c0, stride=2),
+            *_conv_bn_silu(c0, c1, stride=2),
+            ResBasicBlock(c1),
+            *_conv_bn_silu(c1, c2, stride=2),
+            ResBasicBlock(c2),
+            *_conv_bn_silu(c2, c3, stride=2),
+            SEBlock(c3, r=se_reduction),
+        )
+        self.dual_pool = DualPool()
+        self.projection = _make_projection(c3, output_features, dropout_rate=dropout_rate)
+
+    def forward(self, x):
+        return self.projection(self.dual_pool(self.cnn(x)))
+
+
+class MBConvSEBlock(nn.Module):
+    """Inverted residual MobileNet block with Squeeze-and-Excitation."""
+
+    def __init__(self, cin, cout, stride=1, expand=2, se_r=4):
+        super().__init__()
+        if expand < 1:
+            raise ValueError(f"MBConvSEBlock expand ratio must be >= 1, got {expand}")
+        mid = cin * expand
+        self.use_res = (stride == 1 and cin == cout)
+        layers = []
+        if expand != 1:
+            layers.extend([
+                nn.Conv2d(cin, mid, kernel_size=1, bias=False),
+                nn.BatchNorm2d(mid),
+                nn.SiLU(inplace=True),
+            ])
+        layers.extend([
+            nn.Conv2d(mid, mid, kernel_size=3, stride=stride, padding=1, groups=mid, bias=False),
+            nn.BatchNorm2d(mid),
+            nn.SiLU(inplace=True),
+            SEBlock(mid, r=se_r),
+            nn.Conv2d(mid, cout, kernel_size=1, bias=False),
+            nn.BatchNorm2d(cout),
+        ])
+        self.block = nn.Sequential(*layers)
+
+    def forward(self, x):
+        out = self.block(x)
+        return x + out if self.use_res else out
+
+
+class MBConvSEPreprocessor(nn.Module):
+    """5-stage 7-block MBConv-SE + DualPool + BN+Tanh preprocessor."""
+
+    DEFAULT_STAGE_CHANNELS = (16, 24, 40, 64, 96)
+
+    def __init__(self, input_channels=3, output_features=64,
+                 stage_channels=None, expand_ratio=2, se_reduction=4,
+                 dropout_rate=0.05, img_size=128):
+        super().__init__()
+        channels = (
+            self.DEFAULT_STAGE_CHANNELS
+            if stage_channels is None
+            else tuple(int(c) for c in stage_channels)
+        )
+        if len(channels) != 5 or any(c <= 0 for c in channels):
+            raise ValueError(
+                f"MBConvSEPreprocessor requires 5 positive stage_channels, got {channels}"
+            )
+        c0, c1, c2, c3, c4 = channels
+        self.stage_channels = channels
+        self.stem = nn.Sequential(*_conv_bn_silu(input_channels, c0, stride=2))
+        block_specs = [
+            (c0, c0, 1),
+            (c0, c1, 2),
+            (c1, c1, 1),
+            (c1, c2, 2),
+            (c2, c2, 1),
+            (c2, c3, 2),
+            (c3, c4, 2),
+        ]
+        self.stages = nn.Sequential(
+            *[
+                MBConvSEBlock(cin, cout, stride=s, expand=expand_ratio, se_r=se_reduction)
+                for cin, cout, s in block_specs
+            ]
+        )
+        self.dual_pool = DualPool()
+        self.projection = _make_projection(c4, output_features, dropout_rate=dropout_rate)
+
+    def forward(self, x):
+        return self.projection(self.dual_pool(self.stages(self.stem(x))))
+
+
 class _CompatBatchNorm1d(nn.BatchNorm1d):
     """BatchNorm1d that handles legacy empty (C, 0) tensors without mutating caller's dict."""
 
@@ -349,25 +529,53 @@ class KANImageClassifier(nn.Module):
                  kan_hidden_dims=[24, 12], kan_grid=4, kan_degree=3, conv_channels=[16, 32, 64],
                  use_batch_norm=True, dropout_rate=0.1, activation_l1=0.0, 
                  stochastic_depth_rate=0.0, seed=42, kernel_size=3,
-                 enable_kan_regularization=False):
+                 enable_kan_regularization=False,
+                 preprocessor_type='legacy_cnn', stage_channels=None,
+                 se_reduction=4, mbconv_expand_ratio=2):
         super(KANImageClassifier, self).__init__()
         
         self.input_channels = input_channels
         self.img_size = img_size
         self.num_classes = num_classes
         self.feature_dim = feature_dim
+        self.preprocessor_type = preprocessor_type
         
         # Image preprocessing network
-        self.preprocessor = ImagePreprocessor(
-            input_channels=input_channels,
-            output_features=feature_dim,
-            img_size=img_size,
-            conv_channels=conv_channels,
-            kernel_size=kernel_size,
-            use_batch_norm=use_batch_norm,
-            dropout_rate=dropout_rate,
-            stochastic_depth_rate=stochastic_depth_rate
-        )
+        if preprocessor_type == 'legacy_cnn':
+            self.preprocessor = ImagePreprocessor(
+                input_channels=input_channels,
+                output_features=feature_dim,
+                img_size=img_size,
+                conv_channels=conv_channels,
+                kernel_size=kernel_size,
+                use_batch_norm=use_batch_norm,
+                dropout_rate=dropout_rate,
+                stochastic_depth_rate=stochastic_depth_rate
+            )
+        elif preprocessor_type == 'fastres_se':
+            self.preprocessor = FastResSEPreprocessor(
+                input_channels=input_channels,
+                output_features=feature_dim,
+                stage_channels=stage_channels,
+                se_reduction=se_reduction,
+                dropout_rate=dropout_rate,
+                img_size=img_size,
+            )
+        elif preprocessor_type == 'mbconv_se':
+            self.preprocessor = MBConvSEPreprocessor(
+                input_channels=input_channels,
+                output_features=feature_dim,
+                stage_channels=stage_channels,
+                expand_ratio=mbconv_expand_ratio,
+                se_reduction=se_reduction,
+                dropout_rate=dropout_rate,
+                img_size=img_size,
+            )
+        else:
+            raise ValueError(
+                f"Unknown preprocessor_type '{preprocessor_type}'. "
+                "Expected one of ('legacy_cnn', 'fastres_se', 'mbconv_se')."
+            )
         
         # KAN network for classification with regularization
         kan_width = [int(feature_dim)] + [int(d) for d in kan_hidden_dims] + [int(num_classes)]
@@ -431,6 +639,7 @@ class KANImageClassifier(nn.Module):
         return {
             'total': total_params,
             'trainable': trainable_params,
+            'non_trainable': total_params - trainable_params,
             'cnn': cnn_params,
             'kan': kan_params
         }

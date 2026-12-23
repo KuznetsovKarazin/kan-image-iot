@@ -36,7 +36,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 # Import project modules
-from models.kan_model import KANImageClassifier
+from utils.checkpoint import load_model_and_config
 from utils.metrics import measure_inference_time
 from utils.visualization import plot_confusion_matrix, show_misclassified
 from utils.device import resolve_device
@@ -46,74 +46,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import get_experiment_paths, get_experiment_name, DATASET_CONFIG, KAN_CONFIG, PREPROCESSOR_CONFIG, OUTPUT_DIR
 
 EVAL_SPLITS = ('independent_test', 'val', 'legacy_test')
-
-def load_model_and_config(model_path, map_location='cpu'):
-    """Load trained model and its configuration from checkpoint"""
-    checkpoint = torch.load(model_path, map_location=map_location, weights_only=True)
-    
-    # Extract model configuration from checkpoint
-    model_info = checkpoint.get('model_info', {})
-    config = model_info.get('config', {})
-    
-    # Default architecture from current config if not specified in checkpoint
-    img_size = config.get('img_size', DATASET_CONFIG['img_size'])
-    preprocessor_config = config.get('preprocessor', {})
-    kan_config = config.get('kan', {})
-    
-    # Extract parameters with defaults from current config
-    feature_dim = kan_config.get('feature_dim', KAN_CONFIG['feature_dim'])
-    hidden_dims = kan_config.get('hidden_dims', KAN_CONFIG['hidden_dims'])
-    grid = kan_config.get('grid', KAN_CONFIG['grid'])
-    degree = kan_config.get('degree', KAN_CONFIG['degree'])
-    # Legacy baseline checkpoints predate this flag -> default to False
-    enable_kan_regularization = kan_config.get('enable_kan_regularization', False)
-    conv_channels = preprocessor_config.get('conv_channels', PREPROCESSOR_CONFIG['conv_channels'])
-    kernel_size = preprocessor_config.get('kernel_size', PREPROCESSOR_CONFIG['kernel_size'])
-    use_batch_norm = preprocessor_config.get('use_batch_norm', PREPROCESSOR_CONFIG['use_batch_norm'])
-    
-    # Create model with the same architecture
-    model = KANImageClassifier(
-        input_channels=preprocessor_config.get('input_channels', 3),
-        img_size=img_size,
-        num_classes=2,
-        feature_dim=feature_dim,
-        kan_hidden_dims=hidden_dims,
-        kan_grid=grid,
-        kan_degree=degree,
-        conv_channels=conv_channels,
-        kernel_size=kernel_size,
-        use_batch_norm=use_batch_norm,
-        dropout_rate=kan_config.get('dropout_rate', KAN_CONFIG['dropout_rate']),
-        activation_l1=kan_config.get('activation_l1', KAN_CONFIG['activation_l1']),
-        stochastic_depth_rate=preprocessor_config.get(
-            'stochastic_depth_rate', PREPROCESSOR_CONFIG.get('stochastic_depth_rate', 0.0)),
-        seed=kan_config.get('seed', KAN_CONFIG['seed']),
-        enable_kan_regularization=enable_kan_regularization
-    )
-    
-    # Load weights
-    model.load_state_dict(checkpoint['model_state_dict'])
-    
-    # Extract additional info
-    try:
-        best_epoch = checkpoint.get('epoch', 0)
-        best_accuracy = checkpoint.get('val_acc', checkpoint.get('accuracy', 0))
-        history = checkpoint.get('history', {})
-    except Exception:
-        best_epoch = 0
-        best_accuracy = 0
-        history = {}
-    
-    return model, {
-        'best_epoch': best_epoch,
-        'best_accuracy': best_accuracy,
-        'history': history,
-        'img_size': img_size,
-        'feature_dim': feature_dim,
-        'hidden_dims': hidden_dims,
-        'grid': grid,
-        'degree': degree
-    }
 
 
 def save_model_analysis(model, model_config, save_dir, inference_results=None, metrics=None):
@@ -492,6 +424,7 @@ def main(argv=None):
     print(f"Best epoch: {model_config['best_epoch']}")
     print(f"Best validation accuracy: {model_config['best_accuracy']:.2f}%")
     print(f"Image size: {model_config['img_size']}x{model_config['img_size']}")
+    print(f"Preprocessor type: {model_config.get('preprocessor_type', 'legacy_cnn')}")
     print(f"Feature dimension: {model_config['feature_dim']}")
     print(f"KAN hidden dimensions: {model_config['hidden_dims']}")
     print(f"KAN grid: {model_config['grid']}, degree: {model_config['degree']}")
@@ -609,6 +542,7 @@ Model Characteristics:
 - Total parameters: {memory_analysis['total_params']:,}
 - Trainable parameters: {memory_analysis['trainable_params']:,}
 - Image size: {model_config['img_size']}x{model_config['img_size']}
+- Preprocessor type: {model_config.get('preprocessor_type', 'legacy_cnn')}
 - Feature dimension: {model_config['feature_dim']}
 - KAN hidden dimensions: {model_config['hidden_dims']}
 - KAN grid points: {model_config['grid']}
