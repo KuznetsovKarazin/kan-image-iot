@@ -16,8 +16,8 @@ This project implements an efficient person detection model using the KAN archit
 
 ## Requirements
 
-- Python 3.8+
-- PyTorch 1.10+
+- Python 3.10+
+- PyTorch 2.0+
 - CUDA 11.0+ (for GPU acceleration)
 - See `requirements.txt` for complete dependencies
 
@@ -25,7 +25,7 @@ This project implements an efficient person detection model using the KAN archit
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/kan-image-iot.git
+git clone https://github.com/KuznetsovKarazin/kan-image-iot.git
 cd kan-image-iot
 
 # Create and activate virtual environment (optional but recommended)
@@ -42,7 +42,7 @@ The model is trained on a subset of the Visual Wake Words (VWW) dataset, which c
 
 ```bash
 # Prepare the dataset
-python src/prepare_dataset.py
+python reproducibility/ivano-03/scripts/prepare_dataset.py
 ```
 
 ## Training
