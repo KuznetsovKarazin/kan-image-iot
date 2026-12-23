@@ -89,7 +89,16 @@ def plot_confusion_matrix(cm, classes, save_dir='experiment_data/figures', norma
     plt.savefig(save_dir / filename, dpi=300, bbox_inches='tight')
     plt.close()
 
-def show_misclassified(model, dataloader, classes, save_dir='experiment_data/figures', num_images=8):
+def _infer_model_device(model):
+    """Return the device of the model's first parameter/buffer (CPU if none)."""
+    for tensor in model.parameters():
+        return tensor.device
+    for tensor in model.buffers():
+        return tensor.device
+    return torch.device('cpu')
+
+def show_misclassified(model, dataloader, classes, save_dir='experiment_data/figures', num_images=8,
+                       device=None):
     """
     Display and save misclassified examples
     
@@ -99,42 +108,46 @@ def show_misclassified(model, dataloader, classes, save_dir='experiment_data/fig
         classes: List of class names
         save_dir: Directory to save images
         num_images: Number of misclassified images to show
+        device: Device to run the model on (default: device of the model parameters)
+        
+    Returns:
+        Path of the saved figure, or None if no misclassified examples were found
     """
     save_dir = Path(save_dir)
     save_dir.mkdir(parents=True, exist_ok=True)
+    
+    device = torch.device(device) if device is not None else _infer_model_device(model)
     
     model.eval()
     misclassified = []
     
     with torch.no_grad():
         for inputs, targets in dataloader:
-            outputs = model(inputs)
-            _, preds = outputs.max(1)
+            outputs = model(inputs.to(device))
+            # Compare and collect on CPU (inputs/targets stay on CPU for plotting)
+            preds = outputs.argmax(dim=1).cpu()
+            targets = targets.cpu()
+            inputs = inputs.cpu()
             
             # Find misclassified examples
-            incorrect_idx = torch.nonzero(preds != targets).squeeze()
-            
-            # Handle single misclassification case
-            if incorrect_idx.dim() == 0 and incorrect_idx.nelement() > 0:
-                incorrect_idx = incorrect_idx.unsqueeze(0)
+            incorrect_idx = torch.nonzero(preds != targets, as_tuple=False).flatten()
             
             # Process all found misclassifications
-            if incorrect_idx.nelement() > 0:
-                for idx in incorrect_idx:
-                    idx = idx.item()
-                    if len(misclassified) < num_images:
-                        misclassified.append({
-                            'image': inputs[idx].cpu(),
-                            'true': targets[idx].item(),
-                            'pred': preds[idx].item()
-                        })
+            for idx in incorrect_idx.tolist():
+                if len(misclassified) >= num_images:
+                    break
+                misclassified.append({
+                    'image': inputs[idx],
+                    'true': int(targets[idx].item()),
+                    'pred': int(preds[idx].item())
+                })
                     
             if len(misclassified) >= num_images:
                 break
     
     if not misclassified:
         print("No misclassified examples found!")
-        return
+        return None
     
     # Display misclassified images
     fig, axes = plt.subplots(2, 4, figsize=(12, 6))
@@ -160,8 +173,10 @@ def show_misclassified(model, dataloader, classes, save_dir='experiment_data/fig
         axes[i].axis('off')
     
     plt.tight_layout()
-    plt.savefig(save_dir / 'misclassified_examples.png', dpi=300, bbox_inches='tight')
+    figure_path = save_dir / 'misclassified_examples.png'
+    plt.savefig(figure_path, dpi=300, bbox_inches='tight')
     plt.close()
+    return figure_path
 
 def plot_throughput_analysis(throughput_data, save_dir='experiment_data/figures'):
     """
