@@ -21,9 +21,12 @@ DATASET_CONFIG = {
     'raw_data_dir': DATA_DIR / 'raw' / 'coco',
     'processed_data_dir': DATA_DIR / 'processed',
     'subset_dir': DATA_DIR / 'processed' / 'vww_subset',
+    # Independent test split (4 000 COCO images, 0 overlap with train/val/legacy_test).
+    # NOTE: 'subset_dir'/test is a 100% subset of 'subset_dir'/val (test ⊂ val).
+    'independent_test_dir': DATA_DIR / 'raw' / 'coco-pilot' / 'images',
     'img_size': 128,  # Image size for model input
     'train_samples_per_class': 50000,  # Number of training samples per class
-    'val_samples_per_class': 5000,     # Number of validation samples per class
+    'val_samples_per_class': 2415,     # Number of validation samples per class (actual on disk)
     'test_samples_per_class': 2000,    # Number of test samples per class
     'balanced': True,                 # Whether to ensure balanced classes
     'random_seed': 42,                # Random seed for reproducibility
@@ -45,6 +48,7 @@ AUGMENTATION_CONFIG = {
     'enable_random_affine': False,
     'enable_random_perspective': False,  # Enable for viewpoint diversity
     'enable_random_grayscale': False,    # Enable for lighting condition robustness
+    'random_grayscale_prob': 0.10,       # Probability of converting image to grayscale
     'mixup_alpha': 0.2,                 # Mixup regularization parameter
     'mixup_prob': 0.2,                 # Probability of applying mixup
     'cutmix_alpha': 0.1,                # CutMix regularization parameter
@@ -74,9 +78,13 @@ AUGMENTATION_CONFIG = {
 """
 # CNN Preprocessor configuration
 PREPROCESSOR_CONFIG = {
+    'preprocessor_type': 'legacy_cnn',  # Options: 'legacy_cnn', 'fastres_se', 'mbconv_se'
     'input_channels': 3,
     'output_features': 64,            # Feature dimension after preprocessing
     'conv_channels': [16, 24, 32],    # Channels in each conv layer
+    'stage_channels': None,           # Per-stage channels for fastres_se / mbconv_se
+    'se_reduction': 4,                # Squeeze-and-Excitation reduction ratio
+    'mbconv_expand_ratio': 2,         # Inverted residual expansion ratio for mbconv_se
     'kernel_size': [3, 3, 3],                 # Kernel size for convolutions
     'pool_kernel_size': 2,
     'final_pool_size': 4,             # Final spatial dimension after pooling
@@ -97,6 +105,10 @@ KAN_CONFIG = {
     'weight_decay': 1e-5,       # Weight decay (L2 regularization) for KAN parameters
     'activation_l1': 1e-5,      # L1 regularization for activations (sparsity)
     'use_batchnorm': True,      # Use batch normalization between KAN layers
+    # False = legacy Baseline forward (x = kan(x)); BatchNorm/Dropout above are NOT
+    # applied inside the KAN head. True = apply BatchNorm1d/Dropout between KAN layers
+    # and penalize internal KAN activations with activation_l1 (regularized mode).
+    'enable_kan_regularization': False,
 }
 
 # Training configuration CPU
@@ -106,12 +118,13 @@ TRAINING_CONFIG = {
     'epochs': 50,
     'learning_rate': 0.002,
     'weight_decay': 1e-5,
-    'lr_scheduler': 'cosine',    # Options: 'reducelr', 'cosine', 'step', 'onecycle'
+    'lr_scheduler': 'cosine',    # Options: 'reducelr', 'cosine', 'warmup_cosine', 'step', 'onecycle'
+    'warmup_epochs': 0,          # Linear warmup epochs for 'warmup_cosine'
     'lr_patience': 3,            # For ReduceLROnPlateau
     'lr_factor': 0.5,            # For ReduceLROnPlateau
     'early_stopping_patience': 15,
     'optimizer': 'adamw',        # Options: 'adam', 'adamw', 'sgd'
-    'num_workers': min(os.cpu_count(), 12),  # Workers for data loading
+    'num_workers': min(os.cpu_count() or 1, 12),  # Workers for data loading
     'save_checkpoints': True,
     'checkpoint_interval': 50,   # Save checkpoint every N epochs
     'gradient_clip_val': 1.0,    # Gradient clipping value
@@ -130,7 +143,8 @@ TRAINING_CONFIG = {
     'epochs': 50,
     'learning_rate': 0.003,  # Slightly increased for use with larger batches
     'weight_decay': 1e-5,
-    'lr_scheduler': 'cosine',    # Options: 'reducelr', 'cosine', 'step', 'onecycle'
+    'lr_scheduler': 'cosine',    # Options: 'reducelr', 'cosine', 'warmup_cosine', 'step', 'onecycle'
+    'warmup_epochs': 0,          # Linear warmup epochs for 'warmup_cosine'
     'lr_patience': 3,            # For ReduceLROnPlateau
     'lr_factor': 0.5,            # For ReduceLROnPlateau
     'early_stopping_patience': 15,
@@ -163,10 +177,18 @@ def get_experiment_name():
     if KAN_CONFIG['dropout_rate'] > 0:
         exp_name += f"_do{KAN_CONFIG['dropout_rate']}"
     
+    # Append architecture/scheduler identifiers when deviating from legacy defaults
+    preprocessor_type = PREPROCESSOR_CONFIG.get('preprocessor_type', 'legacy_cnn')
+    if preprocessor_type != 'legacy_cnn':
+        exp_name += f"_{preprocessor_type}"
+    
+    if TRAINING_CONFIG.get('lr_scheduler', '').lower() == 'warmup_cosine':
+        exp_name += f"_wcos{TRAINING_CONFIG.get('warmup_epochs', 0)}"
+    
     return exp_name
 
 # Paths for current experiment
-def get_experiment_paths():
+def get_experiment_paths(create_dirs=True):
     """Get paths for the current experiment"""
     exp_name = get_experiment_name()
     
@@ -178,7 +200,8 @@ def get_experiment_paths():
     }
     
     # Create directories if they don't exist
-    for dir_path in paths.values():
-        os.makedirs(dir_path, exist_ok=True)
+    if create_dirs:
+        for dir_path in paths.values():
+            os.makedirs(dir_path, exist_ok=True)
     
     return paths

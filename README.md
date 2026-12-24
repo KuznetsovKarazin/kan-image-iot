@@ -16,8 +16,8 @@ This project implements an efficient person detection model using the KAN archit
 
 ## Requirements
 
-- Python 3.8+
-- PyTorch 1.10+
+- Python 3.10+
+- PyTorch 2.0+
 - CUDA 11.0+ (for GPU acceleration)
 - See `requirements.txt` for complete dependencies
 
@@ -25,7 +25,7 @@ This project implements an efficient person detection model using the KAN archit
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/kan-image-iot.git
+git clone https://github.com/KuznetsovKarazin/kan-image-iot.git
 cd kan-image-iot
 
 # Create and activate virtual environment (optional but recommended)
@@ -42,7 +42,7 @@ The model is trained on a subset of the Visual Wake Words (VWW) dataset, which c
 
 ```bash
 # Prepare the dataset
-python src/prepare_dataset.py
+python reproducibility/ivano-03/scripts/prepare_dataset.py
 ```
 
 ## Training
@@ -66,6 +66,22 @@ python src/analyze.py
 
 # Evaluate a specific model checkpoint
 python src/analyze.py --model_path experiment_data/your_experiment/models/kan_person_detector_best.pt
+```
+
+## Presets & Inference
+
+Preset architectures are available in `configs/` (`fastres_se_compact.json`, `fastres_se_wide.json`, `mbconv_se_isoparam.json`) and can be trained via `python src/train.py --config configs/<preset>.json`.
+
+```bash
+# Export a compact FP32 deployment checkpoint (strips optimizer/EMA/history state)
+python src/export_deploy.py \
+  --checkpoint experiment_data/your_experiment/models/kan_person_detector_best.pt
+
+# Run single-image or folder inference (uses frozen threshold if present, else 0.5)
+python src/infer.py \
+  --input path/to/image_or_dir \
+  --checkpoint experiment_data/your_experiment/models/kan_person_detector_deploy_fp32.pt \
+  --device auto --benchmark --json_out predictions.json
 ```
 
 ## Google Colab

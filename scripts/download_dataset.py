@@ -9,6 +9,7 @@ Date: March 2025
 
 import os
 import argparse
+import shlex
 import subprocess
 import sys
 import requests
@@ -32,11 +33,13 @@ def download_file(url, destination):
             bar.update(size)
 
 def run_command(command):
-    """Run shell command and return status"""
-    print(f"Running: {command}")
-    result = subprocess.run(command, shell=True)
+    """Run command without invoking a shell and exit on non-zero status"""
+    if isinstance(command, str):
+        command = shlex.split(command)
+    print(f"Running: {' '.join(command)}")
+    result = subprocess.run(command, shell=False)
     if result.returncode != 0:
-        print(f"Error executing command: {command}")
+        print(f"Error executing command: {' '.join(command)}")
         sys.exit(1)
 
 def main():
@@ -128,7 +131,12 @@ def main():
     val_ann = os.path.join(coco_dir, f'annotations/instances_val{args.year}.json')
     out_dir = os.path.join(coco_dir, 'annotations')
     
-    cmd = f"python -m pyvww.utils.create_coco_train_minival_split --train_annotations_file=\"{train_ann}\" --val_annotations_file=\"{val_ann}\" --output_dir=\"{out_dir}\""
+    cmd = [
+        sys.executable, '-m', 'pyvww.utils.create_coco_train_minival_split',
+        f'--train_annotations_file={train_ann}',
+        f'--val_annotations_file={val_ann}',
+        f'--output_dir={out_dir}',
+    ]
     run_command(cmd)
     
     # Step 4: Create Visual Wake Words annotations
@@ -137,7 +145,14 @@ def main():
     minival_ann = os.path.join(coco_dir, 'annotations/instances_minival.json')
     vww_ann_dir = os.path.join(vww_dir, 'annotations')
     
-    cmd = f"python -m pyvww.utils.create_visualwakewords_annotations --train_annotations_file=\"{maxitrain_ann}\" --val_annotations_file=\"{minival_ann}\" --output_dir=\"{vww_ann_dir}\" --threshold=0.005 --foreground_class=\"person\""
+    cmd = [
+        sys.executable, '-m', 'pyvww.utils.create_visualwakewords_annotations',
+        f'--train_annotations_file={maxitrain_ann}',
+        f'--val_annotations_file={minival_ann}',
+        f'--output_dir={vww_ann_dir}',
+        '--threshold=0.005',
+        '--foreground_class=person',
+    ]
     run_command(cmd)
     
     # Step 5: Create subset for easier experimentation

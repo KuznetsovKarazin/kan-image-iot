@@ -1,0 +1,65 @@
+{
+  "dataset_config": {
+    "img_size": 128,
+    "random_seed": 42
+  },
+  "augmentation_config": {
+    "horizontal_flip_prob": 0.5,
+    "rotation_degrees": 10,
+    "translate": [0.06, 0.06],
+    "scale": [0.92, 1.08],
+    "brightness": 0.2,
+    "contrast": 0.2,
+    "saturation": 0.15,
+    "hue": 0.02,
+    "random_erase_prob": 0.05,
+    "random_erase_scale": [0.02, 0.1],
+    "random_grayscale_prob": 0.1,
+    "enable_color_jitter": true,
+    "enable_random_affine": true,
+    "enable_random_perspective": false,
+    "enable_random_grayscale": true
+  },
+  "preprocessor_config": {
+    "preprocessor_type": "fastres_se",
+    "input_channels": 3,
+    "output_features": 48,
+    "stage_channels": [16, 32, 48, 80],
+    "se_reduction": 4,
+    "mbconv_expand_ratio": 2,
+    "use_batch_norm": true,
+    "dropout_rate": 0.05
+  },
+  "kan_config": {
+    "feature_dim": 48,
+    "hidden_dims": [16],
+    "grid": 5,
+    "degree": 3,
+    "seed": 42,
+    "dropout_rate": 0.05,
+    "weight_decay": 1e-05,
+    "activation_l1": 1e-05,
+    "use_batchnorm": true,
+    "enable_kan_regularization": false
+  },
+  "training_config": {
+    "batch_size": 64,
+    "val_batch_size": 64,
+    "epochs": 50,
+    "learning_rate": 0.002,
+    "weight_decay": 1e-05,
+    "lr_scheduler": "warmup_cosine",
+    "warmup_epochs": 5,
+    "early_stopping_patience": 20,
+    "optimizer": "adamw",
+    "save_checkpoints": true,
+    "checkpoint_interval": 50,
+    "gradient_clip_val": 1.0,
+    "ema_decay": 0.99,
+    "label_smoothing": 0.1,
+    "enable_mixup": false,
+    "enable_cutmix": false,
+    "cross_validation_folds": 0,
+    "precision": "float32"
+  }
+}

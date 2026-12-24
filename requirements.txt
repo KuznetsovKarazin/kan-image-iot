@@ -1,11 +1,20 @@
-torch>=1.10.0
-torchvision>=0.11.0
-numpy>=1.20.0
-matplotlib>=3.4.0
-seaborn>=0.11.0
-tqdm>=4.60.0
-scikit-learn>=1.0.0
-pykan>=0.1.0
-Pillow>=8.3.0
-pandas>=1.3.0
-requests>=2.25.0
+torch>=2.0
+torchvision>=0.15
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+seaborn>=0.12
+tqdm>=4.60
+scikit-learn>=1.3
+# pykan state_dict format differs between 0.1.x and 0.2.x -> pin the exact version
+pykan==0.2.8
+# Required by pykan 0.2.8 (`import yaml` and `import sympy`), not declared in its metadata
+PyYAML>=6.0
+sympy>=1.12
+Pillow>=9.0
+pandas>=1.5
+requests>=2.25
+# Tests
+pytest>=8.0
+# Optional (only for scripts/download_dataset.py; not published on PyPI):
+# pip install git+https://github.com/Mxbonn/visualwakewords.git
