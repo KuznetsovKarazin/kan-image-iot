@@ -32,12 +32,13 @@ from sklearn.model_selection import KFold
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Set up multi-threading optimizations
-torch.set_num_threads(os.cpu_count())
+torch.set_num_threads(os.cpu_count() or 1)
 
 # Import project modules
 from models.kan_model import KANImageClassifier
 from utils.metrics import AverageMeter, accuracy
 from utils.visualization import plot_training_curves, plot_confusion_matrix, show_misclassified
+from utils.device import resolve_device
 
 # Import configuration from parent directory
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -45,6 +46,14 @@ from config import (
     DATASET_CONFIG, AUGMENTATION_CONFIG, PREPROCESSOR_CONFIG, 
     KAN_CONFIG, TRAINING_CONFIG, get_experiment_paths
 )
+
+CONFIG_SECTIONS = {
+    'DATASET_CONFIG': DATASET_CONFIG,
+    'AUGMENTATION_CONFIG': AUGMENTATION_CONFIG,
+    'PREPROCESSOR_CONFIG': PREPROCESSOR_CONFIG,
+    'KAN_CONFIG': KAN_CONFIG,
+    'TRAINING_CONFIG': TRAINING_CONFIG,
+}
 
 def seed_everything(seed):
     """Set random seed for reproducibility"""
@@ -64,14 +73,17 @@ def initialize_amp(precision, device_type='cpu'):
     
     if use_amp:
         if device_type == 'cuda' and torch.cuda.is_available():
-            scaler = torch.cuda.amp.GradScaler()
+            if hasattr(torch.amp, 'GradScaler'):
+                scaler = torch.amp.GradScaler('cuda')
+            else:
+                scaler = torch.cuda.amp.GradScaler()
             print("Using Automatic Mixed Precision (AMP) training")
             if precision == 'float16':
                 # Use full FP16 training (more aggressive, higher performance, less stable)
                 print("Warning: Using full FP16 precision may be unstable. Consider 'mixed' for better stability.")
             
-            # For newer PyTorch versions on supported GPUs, enable cudnn benchmark and TF32
-            if hasattr(torch.backends.cudnn, 'benchmark'):
+            # Preserve deterministic mode if seed_everything enabled it
+            if hasattr(torch.backends.cudnn, 'benchmark') and not torch.backends.cudnn.deterministic:
                 torch.backends.cudnn.benchmark = True
                 print("CUDNN benchmark enabled for better performance")
             
@@ -182,6 +194,7 @@ class EMA:
         self.device = device
         self.shadow = {}
         self.backup = {}
+        self.buffer_backup = {}
         self.register()
     
     def register(self):
@@ -199,20 +212,58 @@ class EMA:
                 self.shadow[name] = new_average.clone().detach()
     
     def apply_shadow(self):
-        """Apply EMA parameters to model"""
+        """Apply EMA parameters to model (backing up parameters and buffers)"""
         for name, param in self.model.named_parameters():
             if param.requires_grad:
                 assert name in self.shadow
                 self.backup[name] = param.data.clone().detach()
                 param.data = self.shadow[name]
+        self.buffer_backup = {
+            name: buf.data.clone().detach()
+            for name, buf in self.model.named_buffers()
+        }
     
     def restore(self):
-        """Restore original parameters to model"""
+        """Restore original parameters and buffers to model"""
         for name, param in self.model.named_parameters():
             if param.requires_grad:
                 assert name in self.backup
                 param.data = self.backup[name]
         self.backup = {}
+        for name, buf in self.model.named_buffers():
+            if name in self.buffer_backup:
+                buf.data.copy_(self.buffer_backup[name])
+        self.buffer_backup = {}
+
+
+@torch.no_grad()
+def sync_ema_bn(model, dataloader, device):
+    """Recompute BatchNorm running statistics for the active (EMA) model weights."""
+    if dataloader is None:
+        return
+    momenta = {}
+    for module in model.modules():
+        if isinstance(module, torch.nn.modules.batchnorm._BatchNorm):
+            module.reset_running_stats()
+            momenta[module] = module.momentum
+            module.momentum = None
+    if not momenta:
+        return
+
+    was_training = model.training
+    model.train()
+    non_blocking = torch.device(device).type == 'cuda'
+    try:
+        for batch in dataloader:
+            inputs = batch[0] if isinstance(batch, (list, tuple)) else batch
+            if inputs.size(0) < 2:
+                continue
+            inputs = inputs.to(device, non_blocking=non_blocking)
+            model(inputs)
+    finally:
+        for bn_module, orig_momentum in momenta.items():
+            bn_module.momentum = orig_momentum
+        model.train(was_training)
 
 def get_transforms(config, is_training=True):
     """
@@ -408,7 +459,6 @@ def get_scheduler(scheduler_name, optimizer, epochs, steps_per_epoch=None, **kwa
             mode='min', 
             factor=kwargs.get('factor', 0.5),
             patience=kwargs.get('patience', 3),
-            verbose=True,
             min_lr=1e-6
         )
     elif scheduler_name.lower() == 'cosine':
@@ -437,19 +487,99 @@ def get_scheduler(scheduler_name, optimizer, epochs, steps_per_epoch=None, **kwa
         print(f"Warning: Unknown scheduler {scheduler_name}, using CosineAnnealingLR")
         return CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-6)
 
+def _to_jsonable(value):
+    """Recursively convert Path objects (and tuples) into JSON-friendly values."""
+    if isinstance(value, Path):
+        return str(value)
+    if isinstance(value, dict):
+        return {k: _to_jsonable(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_to_jsonable(v) for v in value]
+    return value
+
 def save_config(config_dict, save_path):
-    """Save configuration to JSON file"""
-    # Convert Path objects to strings for JSON serialization
-    for key, value in config_dict.items():
-        if isinstance(value, dict):
-            for subkey, subvalue in value.items():
-                if isinstance(subvalue, Path):
-                    config_dict[key][subkey] = str(subvalue)
-        elif isinstance(value, Path):
-            config_dict[key] = str(value)
-    
+    """Save configuration to JSON file (without mutating the global config dicts)"""
     with open(save_path, 'w') as f:
-        json.dump(config_dict, f, indent=2)
+        json.dump(_to_jsonable(config_dict), f, indent=2)
+
+def _build_checkpoint_model_info(model, val_acc, val_loss, train_acc, train_loss):
+    """Build checkpoint metadata dict from active config and model stats."""
+    param_counts = model.get_parameter_count()
+    model_size_mb = model.get_model_size()
+    return {
+        'config': {
+            'img_size': DATASET_CONFIG['img_size'],
+            'preprocessor': {
+                'input_channels': PREPROCESSOR_CONFIG['input_channels'],
+                'output_features': PREPROCESSOR_CONFIG['output_features'],
+                'conv_channels': PREPROCESSOR_CONFIG['conv_channels'],
+                'kernel_size': PREPROCESSOR_CONFIG['kernel_size'],
+                'pool_kernel_size': PREPROCESSOR_CONFIG['pool_kernel_size'],
+                'final_pool_size': PREPROCESSOR_CONFIG['final_pool_size'],
+                'use_batch_norm': PREPROCESSOR_CONFIG['use_batch_norm'],
+                'dropout_rate': PREPROCESSOR_CONFIG.get('dropout_rate', 0.0),
+                'l2_regularization': PREPROCESSOR_CONFIG.get('l2_regularization', 0.0),
+                'stochastic_depth_rate': PREPROCESSOR_CONFIG.get('stochastic_depth_rate', 0.0),
+            },
+            'kan': {
+                'feature_dim': KAN_CONFIG['feature_dim'],
+                'hidden_dims': KAN_CONFIG['hidden_dims'],
+                'grid': KAN_CONFIG['grid'],
+                'degree': KAN_CONFIG['degree'],
+                'dropout_rate': KAN_CONFIG.get('dropout_rate', 0.0),
+                'weight_decay': KAN_CONFIG.get('weight_decay', 0.0),
+                'activation_l1': KAN_CONFIG.get('activation_l1', 0.0),
+                'use_batchnorm': KAN_CONFIG.get('use_batchnorm', False),
+                'enable_kan_regularization': KAN_CONFIG.get('enable_kan_regularization', False),
+                'seed': KAN_CONFIG.get('seed', 42),
+            },
+            'augmentation': {
+                'horizontal_flip_prob': AUGMENTATION_CONFIG.get('horizontal_flip_prob', 0.0),
+                'rotation_degrees': AUGMENTATION_CONFIG.get('rotation_degrees', 0),
+                'translate': AUGMENTATION_CONFIG.get('translate', (0.0, 0.0)),
+                'scale': AUGMENTATION_CONFIG.get('scale', (1.0, 1.0)),
+                'brightness': AUGMENTATION_CONFIG.get('brightness', 0.0),
+                'contrast': AUGMENTATION_CONFIG.get('contrast', 0.0),
+                'saturation': AUGMENTATION_CONFIG.get('saturation', 0.0),
+                'hue': AUGMENTATION_CONFIG.get('hue', 0.0),
+                'enable_color_jitter': AUGMENTATION_CONFIG.get('enable_color_jitter', False),
+                'enable_random_affine': AUGMENTATION_CONFIG.get('enable_random_affine', False),
+                'enable_random_perspective': AUGMENTATION_CONFIG.get('enable_random_perspective', False),
+                'enable_random_grayscale': AUGMENTATION_CONFIG.get('enable_random_grayscale', False),
+                'random_erase_prob': AUGMENTATION_CONFIG.get('random_erase_prob', 0.0),
+                'random_erase_scale': AUGMENTATION_CONFIG.get('random_erase_scale', (0.02, 0.33)),
+                'mixup_alpha': AUGMENTATION_CONFIG.get('mixup_alpha', 0.0),
+                'mixup_prob': AUGMENTATION_CONFIG.get('mixup_prob', 0.0),
+                'cutmix_alpha': AUGMENTATION_CONFIG.get('cutmix_alpha', 0.0),
+                'cutmix_prob': AUGMENTATION_CONFIG.get('cutmix_prob', 0.0),
+            },
+            'training': {
+                'batch_size': TRAINING_CONFIG['batch_size'],
+                'learning_rate': TRAINING_CONFIG['learning_rate'],
+                'weight_decay': TRAINING_CONFIG['weight_decay'],
+                'lr_scheduler': TRAINING_CONFIG['lr_scheduler'],
+                'optimizer': TRAINING_CONFIG['optimizer'],
+                'label_smoothing': TRAINING_CONFIG.get('label_smoothing', 0.0),
+                'gradient_clip_val': TRAINING_CONFIG.get('gradient_clip_val', 0.0),
+                'ema_decay': TRAINING_CONFIG.get('ema_decay', 0.0),
+                'enable_mixup': TRAINING_CONFIG.get('enable_mixup', False),
+                'enable_cutmix': TRAINING_CONFIG.get('enable_cutmix', False),
+            },
+        },
+        'performance': {
+            'val_acc': val_acc,
+            'val_loss': val_loss,
+            'train_acc': train_acc,
+            'train_loss': train_loss,
+        },
+        'model_architecture': {
+            'total_params': param_counts['total'],
+            'trainable_params': param_counts['trainable'],
+            'cnn_params': param_counts['cnn'],
+            'kan_params': param_counts['kan'],
+            'model_size_mb': model_size_mb,
+        },
+    }
 
 def train_single_run(model, train_loader, val_loader, criterion, optimizer, scheduler, device,
                     model_dir, figure_dir, epochs, patience, mixup_cutmix=None,
@@ -494,7 +624,12 @@ def train_single_run(model, train_loader, val_loader, criterion, optimizer, sche
             
             # Use AMP if enabled
             if use_amp and torch.cuda.is_available():
-                with torch.cuda.amp.autocast():
+                amp_ctx = (
+                    torch.amp.autocast('cuda')
+                    if hasattr(torch.amp, 'autocast')
+                    else torch.cuda.amp.autocast()
+                )
+                with amp_ctx:
                     # Forward pass
                     outputs = model(inputs)
                     
@@ -567,16 +702,12 @@ def train_single_run(model, train_loader, val_loader, criterion, optimizer, sche
         train_loss = running_loss / total
         train_acc = 100. * correct / total
         
-        # Validation
-        # Apply EMA weights for validation if available
+        # Validation (with EMA weights + synchronized BN buffers if enabled)
         if ema is not None:
             ema.apply_shadow()
+            sync_ema_bn(model, train_loader, device)
         
         val_loss, val_acc = validate(model, val_loader, criterion, device)
-        
-        # Restore original weights after validation if using EMA
-        if ema is not None:
-            ema.restore()
         
         # Update scheduler
         if isinstance(scheduler, ReduceLROnPlateau):
@@ -598,142 +729,55 @@ def train_single_run(model, train_loader, val_loader, criterion, optimizer, sche
         print(f"Learning rate: {optimizer.param_groups[0]['lr']:.6f}")
         print(f"Epoch time: {epoch_time:.2f} seconds")
         
-        # Save best model
+        # Save best model (model currently holds EMA weights + synced BN buffers if enabled)
         if val_acc > best_val_acc:
             best_val_acc = val_acc
             no_improve_epochs = 0
             
-            # Save model with EMA weights if available
-            if ema is not None:
-                ema.apply_shadow()
-            """
-            best_model_path = model_dir / 'kan_person_detector_best.pt'
-            torch.save({     
-                'epoch': epoch + 1,
-                'model_state_dict': model.state_dict(),
-                'optimizer_state_dict': optimizer.state_dict(),
-                'val_acc': val_acc,
-                'history': history,
-                'used_ema': ema is not None
-            }, best_model_path)
-            """
-            
-            best_model_path = model_dir / 'kan_person_detector_best.pt'
-            torch.save({     
+            best_model_path = Path(model_dir) / 'kan_person_detector_best.pt'
+            torch.save({
                 'epoch': epoch + 1,
                 'model_state_dict': model.state_dict(),
                 'optimizer_state_dict': optimizer.state_dict(),
                 'val_acc': val_acc,
                 'history': history,
                 'used_ema': ema is not None,
-                'model_info': {
-                    'config': {
-                        'img_size': DATASET_CONFIG['img_size'],
-                        'preprocessor': {
-                            'input_channels': PREPROCESSOR_CONFIG['input_channels'],
-                            'output_features': PREPROCESSOR_CONFIG['output_features'],
-                            'conv_channels': PREPROCESSOR_CONFIG['conv_channels'],
-                            'kernel_size': PREPROCESSOR_CONFIG['kernel_size'],
-                            'pool_kernel_size': PREPROCESSOR_CONFIG['pool_kernel_size'],
-                            'final_pool_size': PREPROCESSOR_CONFIG['final_pool_size'],
-                            'use_batch_norm': PREPROCESSOR_CONFIG['use_batch_norm'],
-                            'dropout_rate': PREPROCESSOR_CONFIG.get('dropout_rate', 0.0),
-                            'l2_regularization': PREPROCESSOR_CONFIG.get('l2_regularization', 0.0),
-                            'stochastic_depth_rate': PREPROCESSOR_CONFIG.get('stochastic_depth_rate', 0.0)
-                        },
-                        'kan': {
-                            'feature_dim': KAN_CONFIG['feature_dim'],
-                            'hidden_dims': KAN_CONFIG['hidden_dims'],
-                            'grid': KAN_CONFIG['grid'],
-                            'degree': KAN_CONFIG['degree'],
-                            'dropout_rate': KAN_CONFIG.get('dropout_rate', 0.0),
-                            'weight_decay': KAN_CONFIG.get('weight_decay', 0.0),
-                            'activation_l1': KAN_CONFIG.get('activation_l1', 0.0),
-                            'use_batchnorm': KAN_CONFIG.get('use_batchnorm', False),
-                            'seed': KAN_CONFIG.get('seed', 42)
-                        },
-                        'augmentation': {
-                            'horizontal_flip_prob': AUGMENTATION_CONFIG.get('horizontal_flip_prob', 0.0),
-                            'rotation_degrees': AUGMENTATION_CONFIG.get('rotation_degrees', 0),
-                            'translate': AUGMENTATION_CONFIG.get('translate', (0.0, 0.0)),
-                            'scale': AUGMENTATION_CONFIG.get('scale', (1.0, 1.0)),
-                            'brightness': AUGMENTATION_CONFIG.get('brightness', 0.0),
-                            'contrast': AUGMENTATION_CONFIG.get('contrast', 0.0),
-                            'saturation': AUGMENTATION_CONFIG.get('saturation', 0.0),
-                            'hue': AUGMENTATION_CONFIG.get('hue', 0.0),
-                            'enable_color_jitter': AUGMENTATION_CONFIG.get('enable_color_jitter', False),
-                            'enable_random_affine': AUGMENTATION_CONFIG.get('enable_random_affine', False),
-                            'enable_random_perspective': AUGMENTATION_CONFIG.get('enable_random_perspective', False),
-                            'enable_random_grayscale': AUGMENTATION_CONFIG.get('enable_random_grayscale', False),
-                            'random_erase_prob': AUGMENTATION_CONFIG.get('random_erase_prob', 0.0),
-                            'random_erase_scale': AUGMENTATION_CONFIG.get('random_erase_scale', (0.02, 0.33)),
-                            'mixup_alpha': AUGMENTATION_CONFIG.get('mixup_alpha', 0.0),
-                            'mixup_prob': AUGMENTATION_CONFIG.get('mixup_prob', 0.0),
-                            'cutmix_alpha': AUGMENTATION_CONFIG.get('cutmix_alpha', 0.0),
-                            'cutmix_prob': AUGMENTATION_CONFIG.get('cutmix_prob', 0.0)
-                        },
-                        'training': {
-                            'batch_size': TRAINING_CONFIG['batch_size'],
-                            'learning_rate': TRAINING_CONFIG['learning_rate'],
-                            'weight_decay': TRAINING_CONFIG['weight_decay'],
-                            'lr_scheduler': TRAINING_CONFIG['lr_scheduler'],
-                            'optimizer': TRAINING_CONFIG['optimizer'],
-                            'label_smoothing': TRAINING_CONFIG.get('label_smoothing', 0.0),
-                            'gradient_clip_val': TRAINING_CONFIG.get('gradient_clip_val', 0.0),
-                            'ema_decay': TRAINING_CONFIG.get('ema_decay', 0.0),
-                            'enable_mixup': TRAINING_CONFIG.get('enable_mixup', False),
-                            'enable_cutmix': TRAINING_CONFIG.get('enable_cutmix', False)
-                        }
-                    },
-                    'performance': {
-                        'val_acc': val_acc,
-                        'val_loss': val_loss,
-                        'train_acc': train_acc,
-                        'train_loss': train_loss
-                    },
-                    'model_architecture': {
-                        'total_params': param_counts['total'] if 'param_counts' in locals() else None,
-                        'trainable_params': param_counts['trainable'] if 'param_counts' in locals() else None,
-                        'cnn_params': param_counts['cnn'] if 'param_counts' in locals() else None,
-                        'kan_params': param_counts['kan'] if 'param_counts' in locals() else None,
-                        'model_size_mb': model_size_mb if 'model_size_mb' in locals() else None
-                    }
-                }
+                'model_info': _build_checkpoint_model_info(
+                    model, val_acc, val_loss, train_acc, train_loss
+                ),
             }, best_model_path)
             
-            # Restore original weights if using EMA
-            if ema is not None:
-                ema.restore()
-                
             print(f"New best model saved! Accuracy: {val_acc:.2f}%")
         else:
             no_improve_epochs += 1
             print(f"No improvement for {no_improve_epochs} epochs")
         
-        # Early stopping
-        if no_improve_epochs >= patience:
-            print(f"Early stopping at epoch {epoch+1} (no improvement for {patience} epochs)")
-            break
-        
-        # Save checkpoint every N epochs
+        # Save checkpoint every N epochs (while EMA weights + synced BN buffers are active)
         if TRAINING_CONFIG['save_checkpoints'] and (epoch + 1) % TRAINING_CONFIG['checkpoint_interval'] == 0:
-            checkpoint_path = model_dir / f'kan_person_detector_epoch_{epoch+1}.pt'
+            checkpoint_path = Path(model_dir) / f'kan_person_detector_epoch_{epoch+1}.pt'
             
-            if ema is not None:
-                ema.apply_shadow()
-                
             torch.save({
                 'epoch': epoch + 1,
                 'model_state_dict': model.state_dict(),
                 'optimizer_state_dict': optimizer.state_dict(),
+                'val_acc': val_acc,
                 'history': history,
-                'used_ema': ema is not None
+                'used_ema': ema is not None,
+                'model_info': _build_checkpoint_model_info(
+                    model, val_acc, val_loss, train_acc, train_loss
+                ),
             }, checkpoint_path)
             
-            if ema is not None:
-                ema.restore()
-                
             print(f"Checkpoint saved: {checkpoint_path}")
+        
+        # Restore live training weights and buffers after validation/checkpointing
+        if ema is not None:
+            ema.restore()
+        
+        # Early stopping
+        if no_improve_epochs >= patience:
+            print(f"Early stopping at epoch {epoch+1} (no improvement for {patience} epochs)")
+            break
     
     # Total training time
     training_time = time.time() - start_time
@@ -743,100 +787,21 @@ def train_single_run(model, train_loader, val_loader, criterion, optimizer, sche
     # Plot training curves
     plot_training_curves(history, save_dir=figure_dir)
     
-    # Save final model with EMA if available
+    # Save final model with EMA weights + synchronized BN buffers if available
     if ema is not None:
         ema.apply_shadow()
+        sync_ema_bn(model, train_loader, device)
     
-    """
-    final_model_path = model_dir / 'kan_person_detector_final.pt'
-    torch.save({
-        'epoch': len(history['epochs']),
-        'model_state_dict': model.state_dict(),
-        'history': history,
-        'accuracy': best_val_acc,
-        'used_ema': ema is not None
-    }, final_model_path)
-    """
-    final_model_path = model_dir / 'kan_person_detector_final.pt'
+    final_model_path = Path(model_dir) / 'kan_person_detector_final.pt'
     torch.save({
         'epoch': len(history['epochs']),
         'model_state_dict': model.state_dict(),
         'history': history,
         'accuracy': best_val_acc,
         'used_ema': ema is not None,
-        'model_info': {
-            'config': {
-                'img_size': DATASET_CONFIG['img_size'],
-                'preprocessor': {
-                    'input_channels': PREPROCESSOR_CONFIG['input_channels'],
-                    'output_features': PREPROCESSOR_CONFIG['output_features'],
-                    'conv_channels': PREPROCESSOR_CONFIG['conv_channels'],
-                    'kernel_size': PREPROCESSOR_CONFIG['kernel_size'],
-                    'pool_kernel_size': PREPROCESSOR_CONFIG['pool_kernel_size'],
-                    'final_pool_size': PREPROCESSOR_CONFIG['final_pool_size'],
-                    'use_batch_norm': PREPROCESSOR_CONFIG['use_batch_norm'],
-                    'dropout_rate': PREPROCESSOR_CONFIG.get('dropout_rate', 0.0),
-                    'l2_regularization': PREPROCESSOR_CONFIG.get('l2_regularization', 0.0),
-                    'stochastic_depth_rate': PREPROCESSOR_CONFIG.get('stochastic_depth_rate', 0.0)
-                },
-                'kan': {
-                    'feature_dim': KAN_CONFIG['feature_dim'],
-                    'hidden_dims': KAN_CONFIG['hidden_dims'],
-                    'grid': KAN_CONFIG['grid'],
-                    'degree': KAN_CONFIG['degree'],
-                    'dropout_rate': KAN_CONFIG.get('dropout_rate', 0.0),
-                    'weight_decay': KAN_CONFIG.get('weight_decay', 0.0),
-                    'activation_l1': KAN_CONFIG.get('activation_l1', 0.0),
-                    'use_batchnorm': KAN_CONFIG.get('use_batchnorm', False),
-                    'seed': KAN_CONFIG.get('seed', 42)
-                },
-                'augmentation': {
-                    'horizontal_flip_prob': AUGMENTATION_CONFIG.get('horizontal_flip_prob', 0.0),
-                    'rotation_degrees': AUGMENTATION_CONFIG.get('rotation_degrees', 0),
-                    'translate': AUGMENTATION_CONFIG.get('translate', (0.0, 0.0)),
-                    'scale': AUGMENTATION_CONFIG.get('scale', (1.0, 1.0)),
-                    'brightness': AUGMENTATION_CONFIG.get('brightness', 0.0),
-                    'contrast': AUGMENTATION_CONFIG.get('contrast', 0.0),
-                    'saturation': AUGMENTATION_CONFIG.get('saturation', 0.0),
-                    'hue': AUGMENTATION_CONFIG.get('hue', 0.0),
-                    'enable_color_jitter': AUGMENTATION_CONFIG.get('enable_color_jitter', False),
-                    'enable_random_affine': AUGMENTATION_CONFIG.get('enable_random_affine', False),
-                    'enable_random_perspective': AUGMENTATION_CONFIG.get('enable_random_perspective', False),
-                    'enable_random_grayscale': AUGMENTATION_CONFIG.get('enable_random_grayscale', False),
-                    'random_erase_prob': AUGMENTATION_CONFIG.get('random_erase_prob', 0.0),
-                    'random_erase_scale': AUGMENTATION_CONFIG.get('random_erase_scale', (0.02, 0.33)),
-                    'mixup_alpha': AUGMENTATION_CONFIG.get('mixup_alpha', 0.0),
-                    'mixup_prob': AUGMENTATION_CONFIG.get('mixup_prob', 0.0),
-                    'cutmix_alpha': AUGMENTATION_CONFIG.get('cutmix_alpha', 0.0),
-                    'cutmix_prob': AUGMENTATION_CONFIG.get('cutmix_prob', 0.0)
-                },
-                'training': {
-                    'batch_size': TRAINING_CONFIG['batch_size'],
-                    'learning_rate': TRAINING_CONFIG['learning_rate'],
-                    'weight_decay': TRAINING_CONFIG['weight_decay'],
-                    'lr_scheduler': TRAINING_CONFIG['lr_scheduler'],
-                    'optimizer': TRAINING_CONFIG['optimizer'],
-                    'label_smoothing': TRAINING_CONFIG.get('label_smoothing', 0.0),
-                    'gradient_clip_val': TRAINING_CONFIG.get('gradient_clip_val', 0.0),
-                    'ema_decay': TRAINING_CONFIG.get('ema_decay', 0.0),
-                    'enable_mixup': TRAINING_CONFIG.get('enable_mixup', False),
-                    'enable_cutmix': TRAINING_CONFIG.get('enable_cutmix', False)
-                }
-            },
-            'performance': {
-                'val_acc': best_val_acc,
-                'val_loss': val_loss,  # Final validation loss
-                'train_acc': train_acc,  # Final training accuracy 
-                'train_loss': train_loss  # Final training loss
-            },
-            'model_architecture': {
-                'total_params': param_counts['total'] if 'param_counts' in locals() else None,
-                'trainable_params': param_counts['trainable'] if 'param_counts' in locals() else None,
-                'cnn_params': param_counts['cnn'] if 'param_counts' in locals() else None,
-                'kan_params': param_counts['kan'] if 'param_counts' in locals() else None,
-                'model_size_mb': model_size_mb if 'model_size_mb' in locals() else None
-            }
-        }
+        'model_info': _build_checkpoint_model_info(
+            model, best_val_acc, val_loss, train_acc, train_loss
+        ),
     }, final_model_path)
     
     if ema is not None:
@@ -864,7 +829,7 @@ def train_single_run(model, train_loader, val_loader, criterion, optimizer, sche
     return best_val_acc
 
 
-def main():
+def build_arg_parser():
     parser = argparse.ArgumentParser(description='Train KAN Image Classifier')
     parser.add_argument('--config', type=str, default=None,
                         help='Path to custom configuration JSON file')
@@ -884,31 +849,65 @@ def main():
                         help='Learning rate (overrides config)')
     parser.add_argument('--batch_size', type=int, default=None,
                         help='Batch size (overrides config)')
+    parser.add_argument('--resume_from', type=str, default=None,
+                        help='Checkpoint (.pt) to initialize model weights (and optimizer state, '
+                             'if present) from before training')
     # Add GPU-specific arguments
-    parser.add_argument('--device', type=str, default=None,
-                        help='Device to use (cuda, cpu, or auto)')
+    parser.add_argument('--device', type=str, default='auto',
+                        help="Device to use: 'auto' (default: cuda if available), 'cpu', 'cuda' or 'cuda:N'")
     parser.add_argument('--gpu_index', type=int, default=0,
                         help='GPU index to use if multiple GPUs available')
-    args = parser.parse_args()
-    
-    # Use custom configuration if provided
+    return parser
+
+def load_custom_config(config_path):
+    """Load custom JSON config and update only allowlisted configuration sections."""
+    with open(config_path, 'r') as f:
+        custom_config = json.load(f)
+    if not isinstance(custom_config, dict):
+        raise ValueError(f"Custom config must be a JSON object, got {type(custom_config).__name__}")
+    for key, value in custom_config.items():
+        section_name = key.upper()
+        if section_name in CONFIG_SECTIONS:
+            if not isinstance(value, dict):
+                raise ValueError(f"Config section '{key}' must be a JSON object")
+            CONFIG_SECTIONS[section_name].update(value)
+        elif key != 'cli_args':
+            print(f"Warning: Ignoring unknown config section '{key}'")
+
+def apply_cli_overrides(args):
+    """Apply CLI hyper-parameter overrides to TRAINING_CONFIG (in-place).
+
+    Must run BEFORE get_experiment_paths()/save_config() so that the experiment
+    directory name and the saved config.json reflect the effective values.
+    """
+    if args.epochs is not None:
+        TRAINING_CONFIG['epochs'] = int(args.epochs)
+    if args.lr is not None:
+        TRAINING_CONFIG['learning_rate'] = float(args.lr)
+    if args.batch_size is not None:
+        TRAINING_CONFIG['batch_size'] = int(args.batch_size)
+    if args.precision is not None:
+        TRAINING_CONFIG['precision'] = args.precision
+    return TRAINING_CONFIG
+
+def setup_experiment(args):
+    """Load custom config, apply CLI overrides, seed, create experiment dirs and save config.json.
+
+    Returns:
+        (paths, seed)
+    """
     if args.config:
-        with open(args.config, 'r') as f:
-            custom_config = json.load(f)
-            # Update configurations
-            for key, value in custom_config.items():
-                if key.upper() in globals():
-                    globals()[key.upper()].update(value)
+        load_custom_config(args.config)
+    
+    # CLI overrides take precedence over config files
+    apply_cli_overrides(args)
     
     # Set random seed
     seed = args.seed if args.seed is not None else DATASET_CONFIG['random_seed']
     seed_everything(seed)
     
-    # Get paths for current experiment
+    # Get paths for current experiment (name depends on batch_size / learning_rate)
     paths = get_experiment_paths()
-    model_dir = paths['model_dir']
-    figure_dir = paths['figure_dir']
-    analysis_dir = paths['analysis_dir']
     
     # Save configuration
     config_dict = {
@@ -917,22 +916,41 @@ def main():
         'preprocessor_config': PREPROCESSOR_CONFIG,
         'kan_config': KAN_CONFIG,
         'training_config': TRAINING_CONFIG,
+        'cli_args': vars(args),
     }
     save_config(config_dict, paths['experiment_dir'] / 'config.json')
+    return paths, seed
+
+def build_model():
+    """Create KANImageClassifier from the current configuration dicts."""
+    return KANImageClassifier(
+        input_channels=PREPROCESSOR_CONFIG['input_channels'],
+        conv_channels=PREPROCESSOR_CONFIG['conv_channels'],
+        kernel_size=PREPROCESSOR_CONFIG.get('kernel_size', 3),
+        img_size=DATASET_CONFIG['img_size'],
+        num_classes=2,
+        feature_dim=KAN_CONFIG['feature_dim'],
+        kan_hidden_dims=KAN_CONFIG['hidden_dims'],
+        kan_grid=KAN_CONFIG['grid'],
+        kan_degree=KAN_CONFIG['degree'],
+        use_batch_norm=PREPROCESSOR_CONFIG['use_batch_norm'],
+        dropout_rate=KAN_CONFIG['dropout_rate'],
+        activation_l1=KAN_CONFIG['activation_l1'],
+        stochastic_depth_rate=PREPROCESSOR_CONFIG.get('stochastic_depth_rate', 0.0),
+        seed=KAN_CONFIG['seed'],
+        enable_kan_regularization=KAN_CONFIG.get('enable_kan_regularization', False)
+    )
+
+def main(argv=None):
+    args = build_arg_parser().parse_args(argv)
     
-    # Set device - Enhanced detection for Colab
-    if args.device:
-        device_name = args.device
-    else:
-        device_name = 'cuda' if torch.cuda.is_available() else 'cpu'
+    paths, seed = setup_experiment(args)
+    model_dir = paths['model_dir']
+    figure_dir = paths['figure_dir']
+    analysis_dir = paths['analysis_dir']
     
-    # For multi-GPU setups, allow selecting a specific GPU
-    if device_name == 'cuda' and torch.cuda.device_count() > 1:
-        gpu_idx = args.gpu_index if args.gpu_index < torch.cuda.device_count() else 0
-        device = torch.device(f'cuda:{gpu_idx}')
-        print(f'Multiple GPUs detected. Using GPU {gpu_idx}: {torch.cuda.get_device_name(gpu_idx)}')
-    else:
-        device = torch.device(device_name)
+    # Set device ('auto' -> cuda if available, otherwise cpu)
+    device = resolve_device(args.device, args.gpu_index)
     
     print(f'Using device: {device}')
     
@@ -941,16 +959,15 @@ def main():
         print(f'GPU: {torch.cuda.get_device_name(device)}')
         print(f'CUDA Version: {torch.version.cuda}')
         print(f'GPU Memory: {torch.cuda.get_device_properties(device).total_memory / 1e9:.2f} GB')
-        # Set optimal CUDA performance
-        torch.backends.cudnn.benchmark = True
+        if not torch.backends.cudnn.deterministic:
+            torch.backends.cudnn.benchmark = True
     
     # Set precision - Encourage mixed precision for GPU
-    precision = args.precision if args.precision else TRAINING_CONFIG['precision']
+    precision = TRAINING_CONFIG['precision']
     if device.type == 'cuda' and precision == 'float32':
         print("Consider using mixed precision for better performance on GPU. Use --precision mixed")
     print(f'Using precision: {precision}')
-    device_type = 'cuda' if torch.cuda.is_available() else 'cpu'
-    use_amp, scaler = initialize_amp(precision, device_type)
+    use_amp, scaler = initialize_amp(precision, device.type)
 
     # Data transformations
     train_transform = get_transforms(AUGMENTATION_CONFIG, is_training=True)
@@ -1010,22 +1027,22 @@ def main():
         sys.exit(1)
     
     # Create model with all regularization parameters
-    model = KANImageClassifier(
-        input_channels=PREPROCESSOR_CONFIG['input_channels'],
-        conv_channels=PREPROCESSOR_CONFIG['conv_channels'],
-        img_size=DATASET_CONFIG['img_size'],
-        num_classes=2,
-        feature_dim=KAN_CONFIG['feature_dim'],
-        kan_hidden_dims=KAN_CONFIG['hidden_dims'],
-        kan_grid=KAN_CONFIG['grid'],
-        kan_degree=KAN_CONFIG['degree'],
-        use_batch_norm=PREPROCESSOR_CONFIG['use_batch_norm'],
-        dropout_rate=KAN_CONFIG['dropout_rate'],
-        activation_l1=KAN_CONFIG['activation_l1'],
-        stochastic_depth_rate=PREPROCESSOR_CONFIG.get('stochastic_depth_rate', 0.0),
-        seed=KAN_CONFIG['seed']
-    )
+    model = build_model()
     model = model.to(device)
+    
+    # Optionally initialize from a checkpoint. Done BEFORE creating EMA so that the
+    # EMA shadow weights start from the loaded weights (optimizer state is loaded below).
+    resume_checkpoint = None
+    if args.resume_from:
+        if not os.path.exists(args.resume_from):
+            print(f"Error: --resume_from checkpoint not found: {args.resume_from}")
+            sys.exit(1)
+        print(f'Resuming from checkpoint: {args.resume_from}')
+        resume_checkpoint = torch.load(args.resume_from, map_location=device, weights_only=True)
+        model.load_state_dict(resume_checkpoint['model_state_dict'])
+        prev_acc = resume_checkpoint.get('val_acc', resume_checkpoint.get('accuracy'))
+        print(f"Loaded model weights (epoch {resume_checkpoint.get('epoch', '?')}"
+              + (f", val_acc {prev_acc:.2f}%" if prev_acc is not None else "") + ")")
     
     # Print model info
     param_counts = model.get_parameter_count()
@@ -1099,15 +1116,29 @@ def main():
         TRAINING_CONFIG['weight_decay']
     )
     
+    if resume_checkpoint is not None and 'optimizer_state_dict' in resume_checkpoint:
+        optimizer.load_state_dict(resume_checkpoint['optimizer_state_dict'])
+        # Respect the (possibly overridden) learning rate of this run
+        for group in optimizer.param_groups:
+            group['lr'] = TRAINING_CONFIG['learning_rate']
+            group['initial_lr'] = TRAINING_CONFIG['learning_rate']
+        print('Loaded optimizer state from checkpoint')
+    
     # Cross-validation setup
     n_folds = TRAINING_CONFIG.get('cross_validation_folds', 0)
     if args.cross_val:
         n_folds = max(5, n_folds)  # Use at least 5 folds for cross-validation
     
+    if n_folds > 1 and resume_checkpoint is not None:
+        print("Warning: --resume_from is ignored in cross-validation (models are re-initialized per fold)")
+    
     if n_folds > 1:
         print(f"Starting {n_folds}-fold cross-validation...")
         # Initialize fold results
         fold_results = []
+        
+        # Separate validation dataset using val_transform (no training augmentations)
+        cv_val_dataset = datasets.ImageFolder(train_dir, transform=val_transform)
         
         # Create K-fold cross-validator
         kfold = KFold(n_splits=n_folds, shuffle=True, random_state=seed)
@@ -1119,21 +1150,7 @@ def main():
             print(f"\n{'='*40}\nFold {fold+1}/{n_folds}\n{'='*40}")
             
             # Reset model for each fold
-            model = KANImageClassifier(
-                input_channels=PREPROCESSOR_CONFIG['input_channels'],
-                conv_channels=PREPROCESSOR_CONFIG['conv_channels'],
-                img_size=DATASET_CONFIG['img_size'],
-                num_classes=2,
-                feature_dim=KAN_CONFIG['feature_dim'],
-                kan_hidden_dims=KAN_CONFIG['hidden_dims'],
-                kan_grid=KAN_CONFIG['grid'],
-                kan_degree=KAN_CONFIG['degree'],
-                use_batch_norm=PREPROCESSOR_CONFIG['use_batch_norm'],
-                dropout_rate=KAN_CONFIG['dropout_rate'],
-                activation_l1=KAN_CONFIG['activation_l1'],
-                stochastic_depth_rate=PREPROCESSOR_CONFIG.get('stochastic_depth_rate', 0.0),
-                seed=KAN_CONFIG['seed']
-            ).to(device)
+            model = build_model().to(device)
             
             # Reset optimizer and scheduler
             optimizer = get_optimizer(
@@ -1152,15 +1169,15 @@ def main():
                 batch_size=TRAINING_CONFIG['batch_size'],
                 sampler=fold_train_sampler,
                 num_workers=num_workers,
-                pin_memory=torch.cuda.is_available()
+                pin_memory=pin_memory
             )
             
             fold_val_loader = DataLoader(
-                train_dataset,
+                cv_val_dataset,
                 batch_size=TRAINING_CONFIG['val_batch_size'],
                 sampler=fold_val_sampler,
                 num_workers=num_workers,
-                pin_memory=torch.cuda.is_available()
+                pin_memory=pin_memory
             )
             
             # Learning rate scheduler

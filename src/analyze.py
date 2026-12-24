@@ -39,14 +39,17 @@ from tqdm import tqdm
 from models.kan_model import KANImageClassifier
 from utils.metrics import measure_inference_time
 from utils.visualization import plot_confusion_matrix, show_misclassified
+from utils.device import resolve_device
 
 # Import configuration from parent directory
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config import get_experiment_paths, get_experiment_name, DATASET_CONFIG, KAN_CONFIG, PREPROCESSOR_CONFIG
+from config import get_experiment_paths, get_experiment_name, DATASET_CONFIG, KAN_CONFIG, PREPROCESSOR_CONFIG, OUTPUT_DIR
 
-def load_model_and_config(model_path):
+EVAL_SPLITS = ('independent_test', 'val', 'legacy_test')
+
+def load_model_and_config(model_path, map_location='cpu'):
     """Load trained model and its configuration from checkpoint"""
-    checkpoint = torch.load(model_path)
+    checkpoint = torch.load(model_path, map_location=map_location, weights_only=True)
     
     # Extract model configuration from checkpoint
     model_info = checkpoint.get('model_info', {})
@@ -62,12 +65,15 @@ def load_model_and_config(model_path):
     hidden_dims = kan_config.get('hidden_dims', KAN_CONFIG['hidden_dims'])
     grid = kan_config.get('grid', KAN_CONFIG['grid'])
     degree = kan_config.get('degree', KAN_CONFIG['degree'])
+    # Legacy baseline checkpoints predate this flag -> default to False
+    enable_kan_regularization = kan_config.get('enable_kan_regularization', False)
     conv_channels = preprocessor_config.get('conv_channels', PREPROCESSOR_CONFIG['conv_channels'])
+    kernel_size = preprocessor_config.get('kernel_size', PREPROCESSOR_CONFIG['kernel_size'])
     use_batch_norm = preprocessor_config.get('use_batch_norm', PREPROCESSOR_CONFIG['use_batch_norm'])
     
     # Create model with the same architecture
     model = KANImageClassifier(
-        input_channels=3,
+        input_channels=preprocessor_config.get('input_channels', 3),
         img_size=img_size,
         num_classes=2,
         feature_dim=feature_dim,
@@ -75,7 +81,14 @@ def load_model_and_config(model_path):
         kan_grid=grid,
         kan_degree=degree,
         conv_channels=conv_channels,
-        use_batch_norm=use_batch_norm
+        kernel_size=kernel_size,
+        use_batch_norm=use_batch_norm,
+        dropout_rate=kan_config.get('dropout_rate', KAN_CONFIG['dropout_rate']),
+        activation_l1=kan_config.get('activation_l1', KAN_CONFIG['activation_l1']),
+        stochastic_depth_rate=preprocessor_config.get(
+            'stochastic_depth_rate', PREPROCESSOR_CONFIG.get('stochastic_depth_rate', 0.0)),
+        seed=kan_config.get('seed', KAN_CONFIG['seed']),
+        enable_kan_regularization=enable_kan_regularization
     )
     
     # Load weights
@@ -86,7 +99,7 @@ def load_model_and_config(model_path):
         best_epoch = checkpoint.get('epoch', 0)
         best_accuracy = checkpoint.get('val_acc', checkpoint.get('accuracy', 0))
         history = checkpoint.get('history', {})
-    except:
+    except Exception:
         best_epoch = 0
         best_accuracy = 0
         history = {}
@@ -212,41 +225,48 @@ def evaluate_model(model, dataloader, device):
     
     return np.array(all_preds), np.array(all_targets), np.array(all_probas)
 
-def analyze_inference_time(model, image_sizes=[96, 128, 224], batch_sizes=[1, 4, 16, 32], device='cpu'):
+def analyze_inference_time(model, image_sizes=[96, 128, 224], batch_sizes=[1, 4, 16, 32], device='cpu',
+                           n_warmup=10, n_iters=50, verbose=True):
     """Analyze inference time across different image sizes and batch sizes"""
     results = []
+    device = torch.device(device)
+    model.eval()
     
     # Set CUDA synchronization for accurate timing
     sync_cuda = device.type == 'cuda'
     
+    # Deduplicate while preserving order (e.g. img_size=96 or 224)
+    image_sizes = list(dict.fromkeys(int(s) for s in image_sizes))
+    batch_sizes = list(dict.fromkeys(int(b) for b in batch_sizes))
+    
     for img_size in image_sizes:
         for batch_size in batch_sizes:
             # Create dummy input
-            dummy_input = torch.randn(batch_size, 3, img_size, img_size).to(device)
+            dummy_input = torch.randn(batch_size, 3, img_size, img_size, device=device)
             
             # Warm-up
             with torch.no_grad():
-                for _ in range(10):
+                for _ in range(n_warmup):
                     _ = model(dummy_input)
-                    if sync_cuda:
-                        torch.cuda.synchronize()  # Ensure GPU operations complete
+                if sync_cuda:
+                    torch.cuda.synchronize(device)  # Ensure GPU operations complete
             
-            # Measure time
+            # Measure time with a monotonic high-resolution clock
             with torch.no_grad():
                 if sync_cuda:
-                    torch.cuda.synchronize()
-                start_time = time.time()
+                    torch.cuda.synchronize(device)
+                start_time = time.perf_counter()
                 
-                for _ in range(50):  # 50 iterations for stable measurement
+                for _ in range(n_iters):  # iterations for stable measurement
                     _ = model(dummy_input)
                     if sync_cuda:
-                        torch.cuda.synchronize()  # Ensure GPU operations complete
+                        torch.cuda.synchronize(device)  # Ensure GPU operations complete
                 
-                end_time = time.time()
+                end_time = time.perf_counter()
             
             # Calculate metrics
             total_time = (end_time - start_time) * 1000  # ms
-            avg_batch_time = total_time / 50
+            avg_batch_time = total_time / n_iters
             avg_sample_time = avg_batch_time / batch_size
             
             results.append({
@@ -256,16 +276,89 @@ def analyze_inference_time(model, image_sizes=[96, 128, 224], batch_sizes=[1, 4,
                 'per_image_time_ms': avg_sample_time
             })
     
-    # Create report
-    print("\nInference Time Analysis:")
-    print("-" * 70)
-    print(f"{'Image Size':<10} {'Batch Size':<10} {'Batch Time (ms)':<15} {'Per Image (ms)':<15}")
-    print("-" * 70)
-    
-    for r in results:
-        print(f"{r['image_size']:<10} {r['batch_size']:<10} {r['batch_time_ms']:<15.2f} {r['per_image_time_ms']:<15.2f}")
+    if verbose:
+        # Create report
+        print("\nInference Time Analysis:")
+        print("-" * 70)
+        print(f"{'Image Size':<10} {'Batch Size':<10} {'Batch Time (ms)':<15} {'Per Image (ms)':<15}")
+        print("-" * 70)
+        
+        for r in results:
+            print(f"{r['image_size']:<10} {r['batch_size']:<10} {r['batch_time_ms']:<15.2f} {r['per_image_time_ms']:<15.2f}")
     
     return results
+
+def select_inference_result(inference_results, image_size, batch_size):
+    """Return the inference record for (image_size, batch_size), or None if absent."""
+    for r in inference_results or []:
+        if int(r['image_size']) == int(image_size) and int(r['batch_size']) == int(batch_size):
+            return r
+    return None
+
+def format_inference_summary(inference_results, image_size):
+    """Format the 'Inference Performance' block of model_summary.txt for the model's img_size."""
+    def per_image(batch_size):
+        r = select_inference_result(inference_results, image_size, batch_size)
+        return f"{r['per_image_time_ms']:.2f} ms" if r is not None else "N/A"
+    
+    return "\n".join([
+        f"- Input resolution: {image_size}x{image_size}",
+        f"- Single image inference: {per_image(1)}",
+        f"- Batch inference (16 images): {per_image(16)} per image",
+        f"- Batch inference (32 images): {per_image(32)} per image",
+    ])
+
+def resolve_eval_split(split=None, data_dir=None, test_dir=None):
+    """
+    Decide which directory to evaluate on.
+
+    Args:
+        split: 'independent_test', 'val', 'legacy_test' or None (auto: independent_test
+            if it exists, otherwise val with a warning).
+        data_dir: Optional override for the validation directory.
+        test_dir: Optional explicit evaluation directory (takes precedence over split).
+
+    Returns:
+        (Path, split_name)
+    """
+    subset_dir = Path(DATASET_CONFIG['subset_dir'])
+    val_dir = Path(data_dir) if data_dir else subset_dir / 'val'
+    legacy_test_dir = subset_dir / 'test'
+    independent_dir = Path(DATASET_CONFIG.get('independent_test_dir',
+                                              Path(DATASET_CONFIG['raw_data_dir']).parent / 'coco-pilot' / 'images'))
+    
+    if test_dir:
+        test_dir = Path(test_dir)
+        print(f"Using explicitly provided --test_dir: {test_dir}")
+        if test_dir.resolve() == legacy_test_dir.resolve():
+            print("WARNING: legacy 'vww_subset/test' is a 100% subset of 'val' (test ⊂ val); "
+                  "its metrics are NOT an independent test estimate.")
+        return test_dir, (split or 'custom')
+    
+    if split is None:
+        if independent_dir.exists():
+            return independent_dir, 'independent_test'
+        print(f"WARNING: independent test directory not found ({independent_dir}); "
+              f"falling back to the validation split: {val_dir}")
+        return val_dir, 'val'
+    
+    if split == 'independent_test':
+        if not independent_dir.exists():
+            raise FileNotFoundError(
+                f"Independent test directory not found: {independent_dir}. "
+                f"Prepare it or use --split val.")
+        return independent_dir, 'independent_test'
+    
+    if split == 'val':
+        return val_dir, 'val'
+    
+    if split == 'legacy_test':
+        print("WARNING: 'legacy_test' (data/processed/vww_subset/test) is a 100% byte-identical "
+              "subset of 'val' (test ⊂ val, 4 000 of 4 830 images). Its metrics are NOT an "
+              "independent test estimate; use --split independent_test for reporting.")
+        return legacy_test_dir, 'legacy_test'
+    
+    raise ValueError(f"Unknown split '{split}'. Expected one of {EVAL_SPLITS}.")
 
 def analyze_model_memory(model):
     """Analyze model memory usage"""
@@ -298,42 +391,38 @@ def analyze_model_memory(model):
         'layer_percentages': layer_percentages
     }
 
-def main():
+def build_arg_parser():
     parser = argparse.ArgumentParser(description='Analyze KAN Person Detection Model')
     parser.add_argument('--model_path', type=str, 
                         default=None,
                         help='Path to trained model')
     parser.add_argument('--data_dir', type=str, 
                         default=None,
-                        help='Path to validation data')
+                        help='Path to validation data (used by --split val)')
+    parser.add_argument('--split', type=str, choices=list(EVAL_SPLITS), default=None,
+                        help="Evaluation split: 'independent_test' (default if "
+                             "DATASET_CONFIG['independent_test_dir'] exists, otherwise 'val' "
+                             "with a warning), 'val', or 'legacy_test' (vww_subset/test, test ⊂ val)")
     parser.add_argument('--test_dir', type=str, 
                         default=None,
-                        help='Path to test data (if different from validation)')
+                        help='Explicit evaluation directory (overrides --split)')
     parser.add_argument('--experiment_name', type=str, 
                         default=None,
                         help='Experiment name (if not using current config)')
     parser.add_argument('--batch_size', type=int, default=32, 
                         help='Batch size for evaluation')
     # Add GPU-specific arguments
-    parser.add_argument('--device', type=str, choices=['cuda', 'cpu', 'auto'],
-                        default='auto', help='Device to use for evaluation')
+    parser.add_argument('--device', type=str, default='auto',
+                        help="Device to use for evaluation: 'auto' (default), 'cpu', 'cuda' or 'cuda:N'")
     parser.add_argument('--gpu_index', type=int, default=0,
                         help='GPU index to use if multiple GPUs available')
-    args = parser.parse_args()
+    return parser
+
+def main(argv=None):
+    args = build_arg_parser().parse_args(argv)
     
-    # Set device with enhanced detection for Colab
-    if args.device == 'auto':
-        device_name = 'cuda' if torch.cuda.is_available() else 'cpu'
-    else:
-        device_name = args.device
-    
-    # For multi-GPU setups, allow selecting a specific GPU
-    if device_name == 'cuda' and torch.cuda.device_count() > 1:
-        gpu_idx = args.gpu_index if args.gpu_index < torch.cuda.device_count() else 0
-        device = torch.device(f'cuda:{gpu_idx}')
-        print(f'Multiple GPUs detected. Using GPU {gpu_idx}: {torch.cuda.get_device_name(gpu_idx)}')
-    else:
-        device = torch.device(device_name)
+    # Resolve device ('auto' -> cuda if available, otherwise cpu)
+    device = resolve_device(args.device, args.gpu_index)
     
     print(f"Using device: {device}")
     
@@ -343,32 +432,28 @@ def main():
         print(f'CUDA Version: {torch.version.cuda}')
         print(f'GPU Memory: {torch.cuda.get_device_properties(device).total_memory / 1e9:.2f} GB')
         
-        # Set optimal CUDA performance settings for inference
-        torch.backends.cudnn.benchmark = True
+        if not torch.backends.cudnn.deterministic:
+            torch.backends.cudnn.benchmark = True
    
-    # Get experiment paths
+    # Compute experiment paths without creating directories until validation checks pass
     if args.experiment_name:
-        # Use provided experiment name
         exp_name = args.experiment_name
         paths = {
-            'experiment_dir': Path('experiment_data') / exp_name,
-            'model_dir': Path('experiment_data') / exp_name / 'models',
-            'figure_dir': Path('experiment_data') / exp_name / 'figures',
-            'analysis_dir': Path('experiment_data') / exp_name / 'analysis',
+            'experiment_dir': OUTPUT_DIR / exp_name,
+            'model_dir': OUTPUT_DIR / exp_name / 'models',
+            'figure_dir': OUTPUT_DIR / exp_name / 'figures',
+            'analysis_dir': OUTPUT_DIR / exp_name / 'analysis',
         }
     else:
-        # Use current configuration
-        paths = get_experiment_paths()
+        paths = get_experiment_paths(create_dirs=False)
     
-    # Create directories if they don't exist
-    for dir_path in paths.values():
-        os.makedirs(dir_path, exist_ok=True)
-    
-    # Determine model path
+    # Determine and validate model path before creating output directories
     if args.model_path:
-        model_path = args.model_path
+        model_path = Path(args.model_path)
+        if not model_path.exists():
+            print(f"Error: Model checkpoint not found: {model_path}")
+            return 1
     else:
-        # Try to find the best model in the experiment directory
         best_model_path = paths['model_dir'] / 'kan_person_detector_best.pt'
         final_model_path = paths['model_dir'] / 'kan_person_detector_final.pt'
         
@@ -379,12 +464,27 @@ def main():
         else:
             print(f"No model found in {paths['model_dir']}")
             print("Please specify --model_path or train a model first")
-            return
+            return 1
     
-    # Load model and configuration
-    model, model_config = load_model_and_config(model_path)
+    # Determine and validate evaluation directory before creating output directories
+    try:
+        eval_dir, split_name = resolve_eval_split(args.split, args.data_dir, args.test_dir)
+    except (FileNotFoundError, ValueError) as e:
+        print(f"Error: {e}")
+        return 1
+    if not Path(eval_dir).exists():
+        print(f"Evaluation directory not found: {eval_dir}")
+        print("Please specify --split / --data_dir / --test_dir with an existing directory")
+        return 1
+    
+    # Load model and configuration (on CPU first, then move; RegularizedKAN syncs pykan state)
+    model, model_config = load_model_and_config(model_path, map_location='cpu')
     model = model.to(device)
     model.eval()
+    
+    # Create output directories only after checkpoint and split checks succeed
+    for dir_path in paths.values():
+        os.makedirs(dir_path, exist_ok=True)
     
     # Print model info
     print("\nModel Information:")
@@ -399,18 +499,7 @@ def main():
     # Analyze model memory usage
     memory_analysis = analyze_model_memory(model)
     
-    # Determine data directory
-    data_dir = args.data_dir if args.data_dir else (Path(DATASET_CONFIG['subset_dir']) / 'val')
-    test_dir = args.test_dir if args.test_dir else (Path(DATASET_CONFIG['subset_dir']) / 'test')
-    
-    # Check if test dir exists, otherwise use val dir
-    if not test_dir.exists() and data_dir.exists():
-        test_dir = data_dir
-        print(f"Test directory not found, using validation data from: {data_dir}")
-    elif not data_dir.exists():
-        print(f"Data directory not found: {data_dir}")
-        print("Please specify --data_dir or run prepare_dataset.py first")
-        return
+    print(f"Evaluation split: {split_name} ({eval_dir})")
     
     # Load validation/test data
     val_transform = transforms.Compose([
@@ -419,16 +508,16 @@ def main():
         transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
     ])
     
-    test_dataset = datasets.ImageFolder(test_dir, transform=val_transform)
+    test_dataset = datasets.ImageFolder(eval_dir, transform=val_transform)
     test_loader = DataLoader(
         test_dataset, 
         batch_size=args.batch_size, 
         shuffle=False,
-        num_workers=min(os.cpu_count(), 4)
+        num_workers=min(os.cpu_count() or 1, 4)
     )
     
     # Evaluate model
-    print(f"\nEvaluating model on test data from: {test_dir}")
+    print(f"\nEvaluating model on '{split_name}' data from: {eval_dir}")
     y_pred, y_true, y_probas = evaluate_model(model, test_loader, device)
     
     # Calculate and print classification report
@@ -440,13 +529,14 @@ def main():
     # Save report to file
     with open(paths['analysis_dir'] / 'classification_report.txt', 'w') as f:
         f.write(f"Classification Report for KAN Person Detection Model (Epoch {model_config['best_epoch']})\n")
+        f.write(f"Evaluation split: {split_name} ({eval_dir}, {len(test_dataset)} images)\n")
         f.write("="*80 + "\n\n")
         f.write(report)
     
     # Calculate metrics
     accuracy = 100 * np.mean(y_pred == y_true)
-    person_precision = precision_score(y_true, y_pred, pos_label=1)
-    person_recall = recall_score(y_true, y_pred, pos_label=1)
+    person_precision = precision_score(y_true, y_pred, pos_label=1, zero_division=0)
+    person_recall = recall_score(y_true, y_pred, pos_label=1, zero_division=0)
     
     # Plot confusion matrix
     cm = confusion_matrix(y_true, y_pred)
@@ -483,11 +573,14 @@ def main():
     with open(paths['analysis_dir'] / 'inference_time.json', 'w') as f:
         json.dump(inference_results, f, indent=2)
     
-    # Show misclassified examples
-    show_misclassified(model, test_loader, class_names, save_dir=paths['figure_dir'])
+    # Show misclassified examples (inputs are moved to the model device internally)
+    show_misclassified(model, test_loader, class_names, save_dir=paths['figure_dir'], device=device)
     
     
     performance_metrics = {
+        'split': split_name,
+        'eval_dir': str(eval_dir),
+        'num_samples': len(test_dataset),
         'accuracy': accuracy,
         'roc_auc': roc_auc,
         'person_precision': person_precision,
@@ -502,6 +595,8 @@ def main():
         inference_results=inference_results,
         metrics=performance_metrics
     )
+    
+    inference_summary = format_inference_summary(inference_results, model_config['img_size'])
     
     # Create comprehensive summary
     summary = f"""
@@ -519,20 +614,20 @@ Model Characteristics:
 - KAN grid points: {model_config['grid']}
 - KAN spline degree: {model_config['degree']}
 
-Performance Metrics:
-- Test accuracy: {accuracy:.2f}%
+Performance Metrics ({split_name}):
+- Accuracy: {accuracy:.2f}%
 - ROC AUC: {roc_auc:.3f}
 - Person detection precision: {person_precision:.3f}
 - Person detection recall: {person_recall:.3f}
 
-Inference Performance:
-- Single image inference: {inference_results[0]['per_image_time_ms']:.2f} ms
-- Batch inference (16 images): {inference_results[2]['per_image_time_ms']:.2f} ms per image
-- Batch inference (32 images): {inference_results[3]['per_image_time_ms']:.2f} ms per image
+Inference Performance (device: {device}):
+{inference_summary}
 
-Test Dataset:
-- Test dataset size: {len(test_dataset)}
-- Test dataset classes: {test_dataset.classes}
+Evaluation Dataset:
+- Split: {split_name}
+- Directory: {eval_dir}
+- Dataset size: {len(test_dataset)}
+- Dataset classes: {test_dataset.classes}
 
 The model is suitable for IoT deployment with excellent balance of accuracy,
 size and speed. The {memory_analysis['model_size_mb']:.2f} MB model size allows 
@@ -547,6 +642,7 @@ deployment on memory-constrained devices while maintaining good detection perfor
     
     print(summary)
     print("Analysis complete.")
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

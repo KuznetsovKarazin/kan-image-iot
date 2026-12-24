@@ -21,9 +21,12 @@ DATASET_CONFIG = {
     'raw_data_dir': DATA_DIR / 'raw' / 'coco',
     'processed_data_dir': DATA_DIR / 'processed',
     'subset_dir': DATA_DIR / 'processed' / 'vww_subset',
+    # Independent test split (4 000 COCO images, 0 overlap with train/val/legacy_test).
+    # NOTE: 'subset_dir'/test is a 100% subset of 'subset_dir'/val (test ⊂ val).
+    'independent_test_dir': DATA_DIR / 'raw' / 'coco-pilot' / 'images',
     'img_size': 128,  # Image size for model input
     'train_samples_per_class': 50000,  # Number of training samples per class
-    'val_samples_per_class': 5000,     # Number of validation samples per class
+    'val_samples_per_class': 2415,     # Number of validation samples per class (actual on disk)
     'test_samples_per_class': 2000,    # Number of test samples per class
     'balanced': True,                 # Whether to ensure balanced classes
     'random_seed': 42,                # Random seed for reproducibility
@@ -97,6 +100,10 @@ KAN_CONFIG = {
     'weight_decay': 1e-5,       # Weight decay (L2 regularization) for KAN parameters
     'activation_l1': 1e-5,      # L1 regularization for activations (sparsity)
     'use_batchnorm': True,      # Use batch normalization between KAN layers
+    # False = legacy Baseline forward (x = kan(x)); BatchNorm/Dropout above are NOT
+    # applied inside the KAN head. True = apply BatchNorm1d/Dropout between KAN layers
+    # and penalize internal KAN activations with activation_l1 (regularized mode).
+    'enable_kan_regularization': False,
 }
 
 # Training configuration CPU
@@ -111,7 +118,7 @@ TRAINING_CONFIG = {
     'lr_factor': 0.5,            # For ReduceLROnPlateau
     'early_stopping_patience': 15,
     'optimizer': 'adamw',        # Options: 'adam', 'adamw', 'sgd'
-    'num_workers': min(os.cpu_count(), 12),  # Workers for data loading
+    'num_workers': min(os.cpu_count() or 1, 12),  # Workers for data loading
     'save_checkpoints': True,
     'checkpoint_interval': 50,   # Save checkpoint every N epochs
     'gradient_clip_val': 1.0,    # Gradient clipping value
@@ -166,7 +173,7 @@ def get_experiment_name():
     return exp_name
 
 # Paths for current experiment
-def get_experiment_paths():
+def get_experiment_paths(create_dirs=True):
     """Get paths for the current experiment"""
     exp_name = get_experiment_name()
     
@@ -178,7 +185,8 @@ def get_experiment_paths():
     }
     
     # Create directories if they don't exist
-    for dir_path in paths.values():
-        os.makedirs(dir_path, exist_ok=True)
+    if create_dirs:
+        for dir_path in paths.values():
+            os.makedirs(dir_path, exist_ok=True)
     
     return paths
