@@ -1,0 +1,96 @@
+Using device: cuda:0
+GPU: NVIDIA GeForce RTX 3090
+CUDA Version: 13.0
+GPU Memory: 25.27 GB
+
+Model Information:
+Model path: experiment_data/kan_32_12_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_fastres_se/models/kan_person_detector_best.pt
+Best epoch: 40
+Best validation accuracy: 85.55%
+Image size: 128x128
+Preprocessor type: fastres_se
+Feature dimension: 32
+KAN hidden dimensions: [12]
+KAN grid: 5, degree: 3
+
+Model Memory Analysis:
+Total model size: 0.29 MB
+Total parameters: 76,406
+Trainable parameters: 75,006
+
+Parameter distribution:
+  preprocessor: 69,294 parameters (90.7%)
+  kan: 7,112 parameters (9.3%)
+Evaluation split: val (/home/dev/projects/StudyProjects/kan-image-iot/data/processed/vww_subset/val)
+
+Evaluating model on 'val' data from: /home/dev/projects/StudyProjects/kan-image-iot/data/processed/vww_subset/val
+Evaluating:   0%|          | 0/151 [00:00<?, ?it/s]Evaluating:   1%|          | 1/151 [00:00<01:24,  1.77it/s]Evaluating:  19%|█▊        | 28/151 [00:00<00:02, 55.69it/s]Evaluating:  36%|███▋      | 55/151 [00:00<00:00, 103.26it/s]Evaluating:  54%|█████▍    | 82/151 [00:00<00:00, 142.62it/s]Evaluating:  72%|███████▏  | 108/151 [00:00<00:00, 171.91it/s]Evaluating:  89%|████████▉ | 135/151 [00:01<00:00, 197.73it/s]Evaluating: 100%|██████████| 151/151 [00:01<00:00, 116.37it/s]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+   no_person       0.83      0.89      0.86      2415
+      person       0.88      0.82      0.85      2415
+
+    accuracy                           0.86      4830
+   macro avg       0.86      0.86      0.86      4830
+weighted avg       0.86      0.86      0.86      4830
+
+
+Inference Time Analysis:
+----------------------------------------------------------------------
+Image Size Batch Size Batch Time (ms) Per Image (ms) 
+----------------------------------------------------------------------
+96         1          1.15            1.15           
+96         4          1.14            0.29           
+96         16         1.13            0.07           
+96         32         1.18            0.04           
+128        1          1.13            1.13           
+128        4          1.15            0.29           
+128        16         1.16            0.07           
+128        32         1.17            0.04           
+224        1          1.15            1.15           
+224        4          1.17            0.29           
+224        16         1.18            0.07           
+224        32         1.39            0.04           
+
+=====================================================
+KAN Person Detection Model Analysis Summary
+=====================================================
+
+Model Characteristics:
+- Model size: 0.29 MB
+- Total parameters: 76,406
+- Trainable parameters: 75,006
+- Image size: 128x128
+- Preprocessor type: fastres_se
+- Feature dimension: 32
+- KAN hidden dimensions: [12]
+- KAN grid points: 5
+- KAN spline degree: 3
+
+Performance Metrics (val):
+- Accuracy: 85.57%
+- ROC AUC: 0.928
+- Person detection precision: 0.883
+- Person detection recall: 0.820
+
+Inference Performance (device: cuda:0):
+- Input resolution: 128x128
+- Single image inference: 1.13 ms
+- Batch inference (16 images): 0.07 ms per image
+- Batch inference (32 images): 0.04 ms per image
+
+Evaluation Dataset:
+- Split: val
+- Directory: /home/dev/projects/StudyProjects/kan-image-iot/data/processed/vww_subset/val
+- Dataset size: 4830
+- Dataset classes: ['no_person', 'person']
+
+The model is suitable for IoT deployment with excellent balance of accuracy,
+size and speed. The 0.29 MB model size allows 
+deployment on memory-constrained devices while maintaining good detection performance.
+
+=====================================================
+
+Analysis complete.

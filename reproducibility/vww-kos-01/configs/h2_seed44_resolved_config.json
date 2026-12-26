@@ -1,0 +1,125 @@
+{
+  "dataset_config": {
+    "dataset_name": "vww",
+    "raw_data_dir": "/home/dev/projects/StudyProjects/kan-image-iot/data/raw/coco",
+    "processed_data_dir": "/home/dev/projects/StudyProjects/kan-image-iot/data/processed",
+    "subset_dir": "/home/dev/projects/StudyProjects/kan-image-iot/data/processed/vww_subset",
+    "independent_test_dir": "/home/dev/projects/StudyProjects/kan-image-iot/data/raw/coco-pilot/images",
+    "img_size": 128,
+    "train_samples_per_class": 50000,
+    "val_samples_per_class": 2415,
+    "test_samples_per_class": 2000,
+    "balanced": true,
+    "random_seed": 44
+  },
+  "augmentation_config": {
+    "horizontal_flip_prob": 0.5,
+    "rotation_degrees": 10,
+    "translate": [
+      0.06,
+      0.06
+    ],
+    "scale": [
+      0.92,
+      1.08
+    ],
+    "brightness": 0.2,
+    "contrast": 0.2,
+    "saturation": 0.15,
+    "hue": 0.02,
+    "random_erase_prob": 0.05,
+    "random_erase_scale": [
+      0.02,
+      0.1
+    ],
+    "enable_color_jitter": true,
+    "enable_random_affine": true,
+    "enable_random_perspective": false,
+    "enable_random_grayscale": true,
+    "random_grayscale_prob": 0.1,
+    "mixup_alpha": 0.2,
+    "mixup_prob": 0.2,
+    "cutmix_alpha": 0.1,
+    "cutmix_prob": 0.1
+  },
+  "preprocessor_config": {
+    "preprocessor_type": "fastres_se",
+    "input_channels": 3,
+    "output_features": 48,
+    "conv_channels": [
+      16,
+      24,
+      32
+    ],
+    "stage_channels": [
+      16,
+      32,
+      48,
+      80
+    ],
+    "se_reduction": 4,
+    "mbconv_expand_ratio": 2,
+    "kernel_size": [
+      3,
+      3,
+      3
+    ],
+    "pool_kernel_size": 2,
+    "final_pool_size": 4,
+    "use_batch_norm": true,
+    "dropout_rate": 0.05,
+    "l2_regularization": 1e-05,
+    "stochastic_depth_rate": 0.1
+  },
+  "kan_config": {
+    "feature_dim": 48,
+    "hidden_dims": [
+      16
+    ],
+    "grid": 5,
+    "degree": 3,
+    "seed": 44,
+    "dropout_rate": 0.05,
+    "weight_decay": 1e-05,
+    "activation_l1": 1e-05,
+    "use_batchnorm": true,
+    "enable_kan_regularization": false
+  },
+  "training_config": {
+    "batch_size": 64,
+    "val_batch_size": 64,
+    "epochs": 50,
+    "learning_rate": 0.002,
+    "weight_decay": 1e-05,
+    "lr_scheduler": "warmup_cosine",
+    "warmup_epochs": 5,
+    "lr_patience": 3,
+    "lr_factor": 0.5,
+    "early_stopping_patience": 20,
+    "optimizer": "adamw",
+    "num_workers": 12,
+    "save_checkpoints": true,
+    "checkpoint_interval": 50,
+    "gradient_clip_val": 1.0,
+    "ema_decay": 0.99,
+    "label_smoothing": 0.1,
+    "enable_mixup": false,
+    "enable_cutmix": false,
+    "cross_validation_folds": 0,
+    "precision": "float32"
+  },
+  "cli_args": {
+    "config": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/followup_checks/configs/fastres_se_wide_seed44.json",
+    "seed": 44,
+    "cross_val": false,
+    "disable_mixup": false,
+    "disable_ema": false,
+    "precision": "float32",
+    "epochs": null,
+    "lr": null,
+    "batch_size": null,
+    "resume_from": null,
+    "device": "cuda",
+    "gpu_index": 0
+  }
+}

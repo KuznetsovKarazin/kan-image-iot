@@ -1,0 +1,1438 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "std_ddof": 1,
+  "models": {
+    "fastres_se_wide": {
+      "per_seed": [
+        {
+          "model": "fastres_se_wide",
+          "stage3_alias": "H2",
+          "seed": 42,
+          "checkpoint": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/kan_48_16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_fastres_se_wcos5/models/kan_person_detector_best.pt",
+          "best_epoch": 47,
+          "train_time_sec": 904.95,
+          "val_f1_opt_threshold": 0.4424452742266849,
+          "val": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.874120082815735,
+              "accuracy_pct": 87.41200828157349,
+              "person_precision": 0.8906182447038478,
+              "person_recall": 0.8530020703933747,
+              "person_f1": 0.871404399323181,
+              "specificity": 0.8952380952380953,
+              "roc_auc": 0.9435645915581103,
+              "pr_auc": 0.9531825476057426,
+              "confusion_matrix": [
+                [
+                  2162,
+                  253
+                ],
+                [
+                  355,
+                  2060
+                ]
+              ],
+              "near_grayscale_fpr": 0.16326530612244897,
+              "near_grayscale_fp": 8,
+              "near_grayscale_neg_count": 49
+            },
+            "at_t_star": {
+              "threshold": 0.4424452742266849,
+              "accuracy": 0.8734989648033127,
+              "accuracy_pct": 87.34989648033127,
+              "person_precision": 0.8742738589211618,
+              "person_recall": 0.8724637681159421,
+              "person_f1": 0.8733678756476684,
+              "specificity": 0.8745341614906832,
+              "roc_auc": 0.9435645915581103,
+              "pr_auc": 0.9531825476057426,
+              "confusion_matrix": [
+                [
+                  2112,
+                  303
+                ],
+                [
+                  308,
+                  2107
+                ]
+              ],
+              "near_grayscale_fpr": 0.16326530612244897,
+              "near_grayscale_fp": 8,
+              "near_grayscale_neg_count": 49
+            }
+          },
+          "independent_test": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.88075,
+              "accuracy_pct": 88.075,
+              "person_precision": 0.9018469656992084,
+              "person_recall": 0.8545,
+              "person_f1": 0.8775353016688061,
+              "specificity": 0.907,
+              "roc_auc": 0.947446,
+              "pr_auc": 0.9567089342276865,
+              "brier_score": 0.08898087511276265,
+              "confusion_matrix": [
+                [
+                  1814,
+                  186
+                ],
+                [
+                  291,
+                  1709
+                ]
+              ],
+              "near_grayscale_fpr": 0.21428571428571427,
+              "near_grayscale_fp": 9,
+              "near_grayscale_neg_count": 42
+            },
+            "at_t_star": {
+              "threshold": 0.4424452742266849,
+              "accuracy": 0.874,
+              "accuracy_pct": 87.4,
+              "person_precision": 0.8766364551863042,
+              "person_recall": 0.8705,
+              "person_f1": 0.8735574510787757,
+              "specificity": 0.8775,
+              "roc_auc": 0.947446,
+              "pr_auc": 0.9567089342276865,
+              "brier_score": 0.08898087511276265,
+              "confusion_matrix": [
+                [
+                  1755,
+                  245
+                ],
+                [
+                  259,
+                  1741
+                ]
+              ],
+              "near_grayscale_fpr": 0.2857142857142857,
+              "near_grayscale_fp": 12,
+              "near_grayscale_neg_count": 42
+            }
+          }
+        },
+        {
+          "model": "fastres_se_wide",
+          "stage3_alias": "H2",
+          "seed": 43,
+          "checkpoint": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/followup_checks/runs/fastres_se_wide_seed43/kan_48_16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_fastres_se_wcos5/models/kan_person_detector_best.pt",
+          "best_epoch": 37,
+          "train_time_sec": 1652.2792024612427,
+          "val_f1_opt_threshold": 0.43749029614855334,
+          "val": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.8734989648033127,
+              "accuracy_pct": 87.34989648033127,
+              "person_precision": 0.9016028495102404,
+              "person_recall": 0.8385093167701864,
+              "person_f1": 0.8689122505900021,
+              "specificity": 0.9084886128364389,
+              "roc_auc": 0.9413001041626481,
+              "pr_auc": 0.9517132572767038,
+              "brier_score": 0.09384600871992184,
+              "confusion_matrix": [
+                [
+                  2194,
+                  221
+                ],
+                [
+                  390,
+                  2025
+                ]
+              ],
+              "near_grayscale_fpr": 0.16326530612244897,
+              "near_grayscale_fp": 8,
+              "near_grayscale_neg_count": 49
+            },
+            "at_t_star": {
+              "threshold": 0.43749029614855334,
+              "accuracy": 0.8716356107660456,
+              "accuracy_pct": 87.16356107660455,
+              "person_precision": 0.8804578211106401,
+              "person_recall": 0.8600414078674948,
+              "person_f1": 0.8701298701298701,
+              "specificity": 0.8832298136645963,
+              "roc_auc": 0.9413001041626481,
+              "pr_auc": 0.9517132572767038,
+              "brier_score": 0.09384600871992184,
+              "confusion_matrix": [
+                [
+                  2133,
+                  282
+                ],
+                [
+                  338,
+                  2077
+                ]
+              ],
+              "near_grayscale_fpr": 0.16326530612244897,
+              "near_grayscale_fp": 8,
+              "near_grayscale_neg_count": 49
+            }
+          },
+          "independent_test": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.87975,
+              "accuracy_pct": 87.97500000000001,
+              "person_precision": 0.9120998372219208,
+              "person_recall": 0.8405,
+              "person_f1": 0.8748373666406454,
+              "specificity": 0.919,
+              "roc_auc": 0.9443367500000002,
+              "pr_auc": 0.952367005496269,
+              "brier_score": 0.09044906140236128,
+              "confusion_matrix": [
+                [
+                  1838,
+                  162
+                ],
+                [
+                  319,
+                  1681
+                ]
+              ],
+              "near_grayscale_fpr": 0.2619047619047619,
+              "near_grayscale_fp": 11,
+              "near_grayscale_neg_count": 42
+            },
+            "at_t_star": {
+              "threshold": 0.43749029614855334,
+              "accuracy": 0.87525,
+              "accuracy_pct": 87.52499999999999,
+              "person_precision": 0.8862583633556356,
+              "person_recall": 0.861,
+              "person_f1": 0.8734466142531068,
+              "specificity": 0.8895,
+              "roc_auc": 0.9443367500000002,
+              "pr_auc": 0.952367005496269,
+              "brier_score": 0.09044906140236128,
+              "confusion_matrix": [
+                [
+                  1779,
+                  221
+                ],
+                [
+                  278,
+                  1722
+                ]
+              ],
+              "near_grayscale_fpr": 0.2619047619047619,
+              "near_grayscale_fp": 11,
+              "near_grayscale_neg_count": 42
+            }
+          }
+        },
+        {
+          "model": "fastres_se_wide",
+          "stage3_alias": "H2",
+          "seed": 44,
+          "checkpoint": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/followup_checks/runs/fastres_se_wide_seed44/kan_48_16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_fastres_se_wcos5/models/kan_person_detector_best.pt",
+          "best_epoch": 48,
+          "train_time_sec": 1696.6279451847076,
+          "val_f1_opt_threshold": 0.44738188700135606,
+          "val": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.8778467908902692,
+              "accuracy_pct": 87.78467908902692,
+              "person_precision": 0.9101123595505618,
+              "person_recall": 0.8385093167701864,
+              "person_f1": 0.8728448275862069,
+              "specificity": 0.917184265010352,
+              "roc_auc": 0.9441499599209563,
+              "pr_auc": 0.9531699983833135,
+              "brier_score": 0.09154013522990263,
+              "confusion_matrix": [
+                [
+                  2215,
+                  200
+                ],
+                [
+                  390,
+                  2025
+                ]
+              ],
+              "near_grayscale_fpr": 0.12244897959183673,
+              "near_grayscale_fp": 6,
+              "near_grayscale_neg_count": 49
+            },
+            "at_t_star": {
+              "threshold": 0.44738188700135606,
+              "accuracy": 0.8774327122153209,
+              "accuracy_pct": 87.7432712215321,
+              "person_precision": 0.8944180008654262,
+              "person_recall": 0.8559006211180125,
+              "person_f1": 0.8747355057130766,
+              "specificity": 0.8989648033126294,
+              "roc_auc": 0.9441499599209563,
+              "pr_auc": 0.9531699983833135,
+              "brier_score": 0.09154013522990263,
+              "confusion_matrix": [
+                [
+                  2171,
+                  244
+                ],
+                [
+                  348,
+                  2067
+                ]
+              ],
+              "near_grayscale_fpr": 0.14285714285714285,
+              "near_grayscale_fp": 7,
+              "near_grayscale_neg_count": 49
+            }
+          },
+          "independent_test": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.8765,
+              "accuracy_pct": 87.64999999999999,
+              "person_precision": 0.9048387096774193,
+              "person_recall": 0.8415,
+              "person_f1": 0.872020725388601,
+              "specificity": 0.9115,
+              "roc_auc": 0.94504475,
+              "pr_auc": 0.954348869898517,
+              "brier_score": 0.08964452007534474,
+              "confusion_matrix": [
+                [
+                  1823,
+                  177
+                ],
+                [
+                  317,
+                  1683
+                ]
+              ],
+              "near_grayscale_fpr": 0.16666666666666666,
+              "near_grayscale_fp": 7,
+              "near_grayscale_neg_count": 42
+            },
+            "at_t_star": {
+              "threshold": 0.44738188700135606,
+              "accuracy": 0.877,
+              "accuracy_pct": 87.7,
+              "person_precision": 0.889865563598759,
+              "person_recall": 0.8605,
+              "person_f1": 0.874936451448907,
+              "specificity": 0.8935,
+              "roc_auc": 0.94504475,
+              "pr_auc": 0.954348869898517,
+              "brier_score": 0.08964452007534474,
+              "confusion_matrix": [
+                [
+                  1787,
+                  213
+                ],
+                [
+                  279,
+                  1721
+                ]
+              ],
+              "near_grayscale_fpr": 0.21428571428571427,
+              "near_grayscale_fp": 9,
+              "near_grayscale_neg_count": 42
+            }
+          }
+        }
+      ],
+      "val": {
+        "at_0_5": {
+          "accuracy_pct": {
+            "values": [
+              87.41200828157349,
+              87.34989648033127,
+              87.78467908902692
+            ],
+            "mean": 87.51552795031057,
+            "std": 0.23515148429815266,
+            "min": 87.34989648033127,
+            "max": 87.78467908902692
+          },
+          "person_precision": {
+            "values": [
+              0.8906182447038478,
+              0.9016028495102404,
+              0.9101123595505618
+            ],
+            "mean": 0.9007778179215501,
+            "std": 0.00977321013055444,
+            "min": 0.8906182447038478,
+            "max": 0.9101123595505618
+          },
+          "person_recall": {
+            "values": [
+              0.8530020703933747,
+              0.8385093167701864,
+              0.8385093167701864
+            ],
+            "mean": 0.8433402346445824,
+            "std": 0.008367395205646723,
+            "min": 0.8385093167701864,
+            "max": 0.8530020703933747
+          },
+          "person_f1": {
+            "values": [
+              0.871404399323181,
+              0.8689122505900021,
+              0.8728448275862069
+            ],
+            "mean": 0.8710538258331301,
+            "std": 0.0019895896025850708,
+            "min": 0.8689122505900021,
+            "max": 0.8728448275862069
+          },
+          "specificity": {
+            "values": [
+              0.8952380952380953,
+              0.9084886128364389,
+              0.917184265010352
+            ],
+            "mean": 0.9069703243616288,
+            "std": 0.01105158322765271,
+            "min": 0.8952380952380953,
+            "max": 0.917184265010352
+          },
+          "roc_auc": {
+            "values": [
+              0.9435645915581103,
+              0.9413001041626481,
+              0.9441499599209563
+            ],
+            "mean": 0.9430048852139049,
+            "std": 0.0015051155618750576,
+            "min": 0.9413001041626481,
+            "max": 0.9441499599209563
+          },
+          "pr_auc": {
+            "values": [
+              0.9531825476057426,
+              0.9517132572767038,
+              0.9531699983833135
+            ],
+            "mean": 0.9526886010885866,
+            "std": 0.0008446958235243951,
+            "min": 0.9517132572767038,
+            "max": 0.9531825476057426
+          },
+          "near_grayscale_fpr": {
+            "values": [
+              0.16326530612244897,
+              0.16326530612244897,
+              0.12244897959183673
+            ],
+            "mean": 0.1496598639455782,
+            "std": 0.023565317109780635,
+            "min": 0.12244897959183673,
+            "max": 0.16326530612244897
+          }
+        },
+        "at_t_star": {
+          "accuracy_pct": {
+            "values": [
+              87.34989648033127,
+              87.16356107660455,
+              87.7432712215321
+            ],
+            "mean": 87.41890959282263,
+            "std": 0.29595281770037113,
+            "min": 87.16356107660455,
+            "max": 87.7432712215321
+          },
+          "person_precision": {
+            "values": [
+              0.8742738589211618,
+              0.8804578211106401,
+              0.8944180008654262
+            ],
+            "mean": 0.8830498936324095,
+            "std": 0.010319192974077556,
+            "min": 0.8742738589211618,
+            "max": 0.8944180008654262
+          },
+          "person_recall": {
+            "values": [
+              0.8724637681159421,
+              0.8600414078674948,
+              0.8559006211180125
+            ],
+            "mean": 0.8628019323671499,
+            "std": 0.008619734987437403,
+            "min": 0.8559006211180125,
+            "max": 0.8724637681159421
+          },
+          "person_f1": {
+            "values": [
+              0.8733678756476684,
+              0.8701298701298701,
+              0.8747355057130766
+            ],
+            "mean": 0.8727444171635383,
+            "std": 0.0023652685138055075,
+            "min": 0.8701298701298701,
+            "max": 0.8747355057130766
+          },
+          "specificity": {
+            "values": [
+              0.8745341614906832,
+              0.8832298136645963,
+              0.8989648033126294
+            ],
+            "mean": 0.885576259489303,
+            "std": 0.012383191065483457,
+            "min": 0.8745341614906832,
+            "max": 0.8989648033126294
+          },
+          "roc_auc": {
+            "values": [
+              0.9435645915581103,
+              0.9413001041626481,
+              0.9441499599209563
+            ],
+            "mean": 0.9430048852139049,
+            "std": 0.0015051155618750576,
+            "min": 0.9413001041626481,
+            "max": 0.9441499599209563
+          },
+          "pr_auc": {
+            "values": [
+              0.9531825476057426,
+              0.9517132572767038,
+              0.9531699983833135
+            ],
+            "mean": 0.9526886010885866,
+            "std": 0.0008446958235243951,
+            "min": 0.9517132572767038,
+            "max": 0.9531825476057426
+          },
+          "near_grayscale_fpr": {
+            "values": [
+              0.16326530612244897,
+              0.16326530612244897,
+              0.14285714285714285
+            ],
+            "mean": 0.15646258503401358,
+            "std": 0.011782658554890317,
+            "min": 0.14285714285714285,
+            "max": 0.16326530612244897
+          }
+        }
+      },
+      "independent_test": {
+        "at_0_5": {
+          "accuracy_pct": {
+            "values": [
+              88.075,
+              87.97500000000001,
+              87.64999999999999
+            ],
+            "mean": 87.89999999999999,
+            "std": 0.22220486043289706,
+            "min": 87.64999999999999,
+            "max": 88.075
+          },
+          "person_precision": {
+            "values": [
+              0.9018469656992084,
+              0.9120998372219208,
+              0.9048387096774193
+            ],
+            "mean": 0.9062618375328495,
+            "std": 0.005272505408720562,
+            "min": 0.9018469656992084,
+            "max": 0.9120998372219208
+          },
+          "person_recall": {
+            "values": [
+              0.8545,
+              0.8405,
+              0.8415
+            ],
+            "mean": 0.8455,
+            "std": 0.007810249675906661,
+            "min": 0.8405,
+            "max": 0.8545
+          },
+          "person_f1": {
+            "values": [
+              0.8775353016688061,
+              0.8748373666406454,
+              0.872020725388601
+            ],
+            "mean": 0.8747977978993507,
+            "std": 0.002757501070084287,
+            "min": 0.872020725388601,
+            "max": 0.8775353016688061
+          },
+          "specificity": {
+            "values": [
+              0.907,
+              0.919,
+              0.9115
+            ],
+            "mean": 0.9125,
+            "std": 0.006062177826491081,
+            "min": 0.907,
+            "max": 0.919
+          },
+          "roc_auc": {
+            "values": [
+              0.947446,
+              0.9443367500000002,
+              0.94504475
+            ],
+            "mean": 0.9456091666666667,
+            "std": 0.0016296574857414497,
+            "min": 0.9443367500000002,
+            "max": 0.947446
+          },
+          "pr_auc": {
+            "values": [
+              0.9567089342276865,
+              0.952367005496269,
+              0.954348869898517
+            ],
+            "mean": 0.9544749365408242,
+            "std": 0.0021737078635144015,
+            "min": 0.952367005496269,
+            "max": 0.9567089342276865
+          },
+          "near_grayscale_fpr": {
+            "values": [
+              0.21428571428571427,
+              0.2619047619047619,
+              0.16666666666666666
+            ],
+            "mean": 0.21428571428571427,
+            "std": 0.04761904761904763,
+            "min": 0.16666666666666666,
+            "max": 0.2619047619047619
+          }
+        },
+        "at_t_star": {
+          "accuracy_pct": {
+            "values": [
+              87.4,
+              87.52499999999999,
+              87.7
+            ],
+            "mean": 87.54166666666667,
+            "std": 0.150692844333542,
+            "min": 87.4,
+            "max": 87.7
+          },
+          "person_precision": {
+            "values": [
+              0.8766364551863042,
+              0.8862583633556356,
+              0.889865563598759
+            ],
+            "mean": 0.8842534607135663,
+            "std": 0.006838644112706351,
+            "min": 0.8766364551863042,
+            "max": 0.889865563598759
+          },
+          "person_recall": {
+            "values": [
+              0.8705,
+              0.861,
+              0.8605
+            ],
+            "mean": 0.864,
+            "std": 0.005634713834792342,
+            "min": 0.8605,
+            "max": 0.8705
+          },
+          "person_f1": {
+            "values": [
+              0.8735574510787757,
+              0.8734466142531068,
+              0.874936451448907
+            ],
+            "mean": 0.8739801722602633,
+            "std": 0.0008300142260564352,
+            "min": 0.8734466142531068,
+            "max": 0.874936451448907
+          },
+          "specificity": {
+            "values": [
+              0.8775,
+              0.8895,
+              0.8935
+            ],
+            "mean": 0.8868333333333333,
+            "std": 0.008326663997864539,
+            "min": 0.8775,
+            "max": 0.8935
+          },
+          "roc_auc": {
+            "values": [
+              0.947446,
+              0.9443367500000002,
+              0.94504475
+            ],
+            "mean": 0.9456091666666667,
+            "std": 0.0016296574857414497,
+            "min": 0.9443367500000002,
+            "max": 0.947446
+          },
+          "pr_auc": {
+            "values": [
+              0.9567089342276865,
+              0.952367005496269,
+              0.954348869898517
+            ],
+            "mean": 0.9544749365408242,
+            "std": 0.0021737078635144015,
+            "min": 0.952367005496269,
+            "max": 0.9567089342276865
+          },
+          "near_grayscale_fpr": {
+            "values": [
+              0.2857142857142857,
+              0.2619047619047619,
+              0.21428571428571427
+            ],
+            "mean": 0.253968253968254,
+            "std": 0.036369648372665396,
+            "min": 0.21428571428571427,
+            "max": 0.2857142857142857
+          }
+        }
+      },
+      "val_f1_opt_threshold": {
+        "values": [
+          0.4424452742266849,
+          0.43749029614855334,
+          0.44738188700135606
+        ],
+        "mean": 0.4424391524588647,
+        "std": 0.00494579826790818
+      }
+    },
+    "mbconv_se_isoparam": {
+      "per_seed": [
+        {
+          "model": "mbconv_se_isoparam",
+          "stage3_alias": "H3",
+          "seed": 42,
+          "checkpoint": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/kan_64_16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_mbconv_se_wcos5/models/kan_person_detector_best.pt",
+          "best_epoch": 44,
+          "train_time_sec": 1336.6,
+          "val_f1_opt_threshold": 0.4889632735837919,
+          "val": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.8821946169772257,
+              "accuracy_pct": 88.21946169772256,
+              "person_precision": 0.9109528049866429,
+              "person_recall": 0.8472049689440994,
+              "person_f1": 0.8779231924479726,
+              "specificity": 0.917184265010352,
+              "roc_auc": 0.9465118372490774,
+              "pr_auc": 0.955816777394012,
+              "confusion_matrix": [
+                [
+                  2215,
+                  200
+                ],
+                [
+                  369,
+                  2046
+                ]
+              ],
+              "near_grayscale_fpr": 0.16326530612244897,
+              "near_grayscale_fp": 8,
+              "near_grayscale_neg_count": 49
+            },
+            "at_t_star": {
+              "threshold": 0.4889632735837919,
+              "accuracy": 0.8817805383022774,
+              "accuracy_pct": 88.17805383022774,
+              "person_precision": 0.907243816254417,
+              "person_recall": 0.8505175983436853,
+              "person_f1": 0.8779653772173541,
+              "specificity": 0.9130434782608695,
+              "roc_auc": 0.9465118372490774,
+              "pr_auc": 0.955816777394012,
+              "confusion_matrix": [
+                [
+                  2205,
+                  210
+                ],
+                [
+                  361,
+                  2054
+                ]
+              ],
+              "near_grayscale_fpr": 0.16326530612244897,
+              "near_grayscale_fp": 8,
+              "near_grayscale_neg_count": 49
+            }
+          },
+          "independent_test": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.88325,
+              "accuracy_pct": 88.325,
+              "person_precision": 0.9149972929074174,
+              "person_recall": 0.845,
+              "person_f1": 0.8786067065245646,
+              "specificity": 0.9215,
+              "roc_auc": 0.94946125,
+              "pr_auc": 0.957598684888472,
+              "brier_score": 0.08738146579286052,
+              "confusion_matrix": [
+                [
+                  1843,
+                  157
+                ],
+                [
+                  310,
+                  1690
+                ]
+              ],
+              "near_grayscale_fpr": 0.09523809523809523,
+              "near_grayscale_fp": 4,
+              "near_grayscale_neg_count": 42
+            },
+            "at_t_star": {
+              "threshold": 0.4889632735837919,
+              "accuracy": 0.88525,
+              "accuracy_pct": 88.52499999999999,
+              "person_precision": 0.9135802469135802,
+              "person_recall": 0.851,
+              "person_f1": 0.8811804297178358,
+              "specificity": 0.9195,
+              "roc_auc": 0.94946125,
+              "pr_auc": 0.957598684888472,
+              "brier_score": 0.08738146579286052,
+              "confusion_matrix": [
+                [
+                  1839,
+                  161
+                ],
+                [
+                  298,
+                  1702
+                ]
+              ],
+              "near_grayscale_fpr": 0.09523809523809523,
+              "near_grayscale_fp": 4,
+              "near_grayscale_neg_count": 42
+            }
+          }
+        },
+        {
+          "model": "mbconv_se_isoparam",
+          "stage3_alias": "H3",
+          "seed": 43,
+          "checkpoint": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/followup_checks/runs/mbconv_se_isoparam_seed43/kan_64_16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_mbconv_se_wcos5/models/kan_person_detector_best.pt",
+          "best_epoch": 47,
+          "train_time_sec": 2134.316426038742,
+          "val_f1_opt_threshold": 0.4540105582070673,
+          "val": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.8780538302277433,
+              "accuracy_pct": 87.80538302277434,
+              "person_precision": 0.9108910891089109,
+              "person_recall": 0.8380952380952381,
+              "person_f1": 0.872978218675868,
+              "specificity": 0.9180124223602485,
+              "roc_auc": 0.9449974923806952,
+              "pr_auc": 0.9541170886225483,
+              "brier_score": 0.09072942781068692,
+              "confusion_matrix": [
+                [
+                  2217,
+                  198
+                ],
+                [
+                  391,
+                  2024
+                ]
+              ],
+              "near_grayscale_fpr": 0.14285714285714285,
+              "near_grayscale_fp": 7,
+              "near_grayscale_neg_count": 49
+            },
+            "at_t_star": {
+              "threshold": 0.4540105582070673,
+              "accuracy": 0.8786749482401657,
+              "accuracy_pct": 87.86749482401657,
+              "person_precision": 0.8967462039045553,
+              "person_recall": 0.8559006211180125,
+              "person_f1": 0.8758474576271187,
+              "specificity": 0.9014492753623189,
+              "roc_auc": 0.9449974923806952,
+              "pr_auc": 0.9541170886225483,
+              "brier_score": 0.09072942781068692,
+              "confusion_matrix": [
+                [
+                  2177,
+                  238
+                ],
+                [
+                  348,
+                  2067
+                ]
+              ],
+              "near_grayscale_fpr": 0.22448979591836735,
+              "near_grayscale_fp": 11,
+              "near_grayscale_neg_count": 49
+            }
+          },
+          "independent_test": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.88325,
+              "accuracy_pct": 88.325,
+              "person_precision": 0.9163498098859315,
+              "person_recall": 0.8435,
+              "person_f1": 0.8784170788857069,
+              "specificity": 0.923,
+              "roc_auc": 0.94672625,
+              "pr_auc": 0.9562635282614453,
+              "brier_score": 0.08862237583298549,
+              "confusion_matrix": [
+                [
+                  1846,
+                  154
+                ],
+                [
+                  313,
+                  1687
+                ]
+              ],
+              "near_grayscale_fpr": 0.19047619047619047,
+              "near_grayscale_fp": 8,
+              "near_grayscale_neg_count": 42
+            },
+            "at_t_star": {
+              "threshold": 0.4540105582070673,
+              "accuracy": 0.88325,
+              "accuracy_pct": 88.325,
+              "person_precision": 0.9023622047244094,
+              "person_recall": 0.8595,
+              "person_f1": 0.8804097311139565,
+              "specificity": 0.907,
+              "roc_auc": 0.94672625,
+              "pr_auc": 0.9562635282614453,
+              "brier_score": 0.08862237583298549,
+              "confusion_matrix": [
+                [
+                  1814,
+                  186
+                ],
+                [
+                  281,
+                  1719
+                ]
+              ],
+              "near_grayscale_fpr": 0.23809523809523808,
+              "near_grayscale_fp": 10,
+              "near_grayscale_neg_count": 42
+            }
+          }
+        },
+        {
+          "model": "mbconv_se_isoparam",
+          "stage3_alias": "H3",
+          "seed": 44,
+          "checkpoint": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/followup_checks/runs/mbconv_se_isoparam_seed44/kan_64_16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_mbconv_se_wcos5/models/kan_person_detector_best.pt",
+          "best_epoch": 41,
+          "train_time_sec": 2073.5181953907013,
+          "val_f1_opt_threshold": 0.454490279770647,
+          "val": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.8834368530020704,
+              "accuracy_pct": 88.34368530020704,
+              "person_precision": 0.9133928571428571,
+              "person_recall": 0.8472049689440994,
+              "person_f1": 0.8790547798066595,
+              "specificity": 0.9196687370600414,
+              "roc_auc": 0.9450425866628945,
+              "pr_auc": 0.9540381819116642,
+              "brier_score": 0.08982769597534362,
+              "confusion_matrix": [
+                [
+                  2221,
+                  194
+                ],
+                [
+                  369,
+                  2046
+                ]
+              ],
+              "near_grayscale_fpr": 0.12244897959183673,
+              "near_grayscale_fp": 6,
+              "near_grayscale_neg_count": 49
+            },
+            "at_t_star": {
+              "threshold": 0.454490279770647,
+              "accuracy": 0.8819875776397516,
+              "accuracy_pct": 88.19875776397515,
+              "person_precision": 0.8950749464668094,
+              "person_recall": 0.865424430641822,
+              "person_f1": 0.88,
+              "specificity": 0.8985507246376812,
+              "roc_auc": 0.9450425866628945,
+              "pr_auc": 0.9540381819116642,
+              "brier_score": 0.08982769597534362,
+              "confusion_matrix": [
+                [
+                  2170,
+                  245
+                ],
+                [
+                  325,
+                  2090
+                ]
+              ],
+              "near_grayscale_fpr": 0.14285714285714285,
+              "near_grayscale_fp": 7,
+              "near_grayscale_neg_count": 49
+            }
+          },
+          "independent_test": {
+            "at_0_5": {
+              "threshold": 0.5,
+              "accuracy": 0.878,
+              "accuracy_pct": 87.8,
+              "person_precision": 0.9077669902912622,
+              "person_recall": 0.8415,
+              "person_f1": 0.8733783082511676,
+              "specificity": 0.9145,
+              "roc_auc": 0.9470215,
+              "pr_auc": 0.9549081334087851,
+              "brier_score": 0.08966932642964497,
+              "confusion_matrix": [
+                [
+                  1829,
+                  171
+                ],
+                [
+                  317,
+                  1683
+                ]
+              ],
+              "near_grayscale_fpr": 0.11904761904761904,
+              "near_grayscale_fp": 5,
+              "near_grayscale_neg_count": 42
+            },
+            "at_t_star": {
+              "threshold": 0.454490279770647,
+              "accuracy": 0.87525,
+              "accuracy_pct": 87.52499999999999,
+              "person_precision": 0.8910891089108911,
+              "person_recall": 0.855,
+              "person_f1": 0.8726715998979332,
+              "specificity": 0.8955,
+              "roc_auc": 0.9470215,
+              "pr_auc": 0.9549081334087851,
+              "brier_score": 0.08966932642964497,
+              "confusion_matrix": [
+                [
+                  1791,
+                  209
+                ],
+                [
+                  290,
+                  1710
+                ]
+              ],
+              "near_grayscale_fpr": 0.14285714285714285,
+              "near_grayscale_fp": 6,
+              "near_grayscale_neg_count": 42
+            }
+          }
+        }
+      ],
+      "val": {
+        "at_0_5": {
+          "accuracy_pct": {
+            "values": [
+              88.21946169772256,
+              87.80538302277434,
+              88.34368530020704
+            ],
+            "mean": 88.12284334023464,
+            "std": 0.28185752735213,
+            "min": 87.80538302277434,
+            "max": 88.34368530020704
+          },
+          "person_precision": {
+            "values": [
+              0.9109528049866429,
+              0.9108910891089109,
+              0.9133928571428571
+            ],
+            "mean": 0.911745583746137,
+            "std": 0.0014269143089364177,
+            "min": 0.9108910891089109,
+            "max": 0.9133928571428571
+          },
+          "person_recall": {
+            "values": [
+              0.8472049689440994,
+              0.8380952380952381,
+              0.8472049689440994
+            ],
+            "mean": 0.8441683919944789,
+            "std": 0.005259505557835076,
+            "min": 0.8380952380952381,
+            "max": 0.8472049689440994
+          },
+          "person_f1": {
+            "values": [
+              0.8779231924479726,
+              0.872978218675868,
+              0.8790547798066595
+            ],
+            "mean": 0.8766520636434999,
+            "std": 0.003231559240093131,
+            "min": 0.872978218675868,
+            "max": 0.8790547798066595
+          },
+          "specificity": {
+            "values": [
+              0.917184265010352,
+              0.9180124223602485,
+              0.9196687370600414
+            ],
+            "mean": 0.9182884748102139,
+            "std": 0.0012650312477448477,
+            "min": 0.917184265010352,
+            "max": 0.9196687370600414
+          },
+          "roc_auc": {
+            "values": [
+              0.9465118372490774,
+              0.9449974923806952,
+              0.9450425866628945
+            ],
+            "mean": 0.9455173054308891,
+            "std": 0.000861584892284876,
+            "min": 0.9449974923806952,
+            "max": 0.9465118372490774
+          },
+          "pr_auc": {
+            "values": [
+              0.955816777394012,
+              0.9541170886225483,
+              0.9540381819116642
+            ],
+            "mean": 0.9546573493094082,
+            "std": 0.0010048689863767155,
+            "min": 0.9540381819116642,
+            "max": 0.955816777394012
+          },
+          "near_grayscale_fpr": {
+            "values": [
+              0.16326530612244897,
+              0.14285714285714285,
+              0.12244897959183673
+            ],
+            "mean": 0.14285714285714288,
+            "std": 0.020408163265306117,
+            "min": 0.12244897959183673,
+            "max": 0.16326530612244897
+          }
+        },
+        "at_t_star": {
+          "accuracy_pct": {
+            "values": [
+              88.17805383022774,
+              87.86749482401657,
+              88.19875776397515
+            ],
+            "mean": 88.08143547273983,
+            "std": 0.18556700703586088,
+            "min": 87.86749482401657,
+            "max": 88.19875776397515
+          },
+          "person_precision": {
+            "values": [
+              0.907243816254417,
+              0.8967462039045553,
+              0.8950749464668094
+            ],
+            "mean": 0.8996883222085938,
+            "std": 0.0065963924279227246,
+            "min": 0.8950749464668094,
+            "max": 0.907243816254417
+          },
+          "person_recall": {
+            "values": [
+              0.8505175983436853,
+              0.8559006211180125,
+              0.865424430641822
+            ],
+            "mean": 0.8572808833678399,
+            "std": 0.007548659165700638,
+            "min": 0.8505175983436853,
+            "max": 0.865424430641822
+          },
+          "person_f1": {
+            "values": [
+              0.8779653772173541,
+              0.8758474576271187,
+              0.88
+            ],
+            "mean": 0.8779376116148243,
+            "std": 0.002076410420932381,
+            "min": 0.8758474576271187,
+            "max": 0.88
+          },
+          "specificity": {
+            "values": [
+              0.9130434782608695,
+              0.9014492753623189,
+              0.8985507246376812
+            ],
+            "mean": 0.9043478260869565,
+            "std": 0.0076688443798973265,
+            "min": 0.8985507246376812,
+            "max": 0.9130434782608695
+          },
+          "roc_auc": {
+            "values": [
+              0.9465118372490774,
+              0.9449974923806952,
+              0.9450425866628945
+            ],
+            "mean": 0.9455173054308891,
+            "std": 0.000861584892284876,
+            "min": 0.9449974923806952,
+            "max": 0.9465118372490774
+          },
+          "pr_auc": {
+            "values": [
+              0.955816777394012,
+              0.9541170886225483,
+              0.9540381819116642
+            ],
+            "mean": 0.9546573493094082,
+            "std": 0.0010048689863767155,
+            "min": 0.9540381819116642,
+            "max": 0.955816777394012
+          },
+          "near_grayscale_fpr": {
+            "values": [
+              0.16326530612244897,
+              0.22448979591836735,
+              0.14285714285714285
+            ],
+            "mean": 0.1768707482993197,
+            "std": 0.042482979580941486,
+            "min": 0.14285714285714285,
+            "max": 0.22448979591836735
+          }
+        }
+      },
+      "independent_test": {
+        "at_0_5": {
+          "accuracy_pct": {
+            "values": [
+              88.325,
+              88.325,
+              87.8
+            ],
+            "mean": 88.14999999999999,
+            "std": 0.3031088913245568,
+            "min": 87.8,
+            "max": 88.325
+          },
+          "person_precision": {
+            "values": [
+              0.9149972929074174,
+              0.9163498098859315,
+              0.9077669902912622
+            ],
+            "mean": 0.9130380310282037,
+            "std": 0.004614675327925567,
+            "min": 0.9077669902912622,
+            "max": 0.9163498098859315
+          },
+          "person_recall": {
+            "values": [
+              0.845,
+              0.8435,
+              0.8415
+            ],
+            "mean": 0.8433333333333333,
+            "std": 0.0017559422921420984,
+            "min": 0.8415,
+            "max": 0.845
+          },
+          "person_f1": {
+            "values": [
+              0.8786067065245646,
+              0.8784170788857069,
+              0.8733783082511676
+            ],
+            "mean": 0.8768006978871464,
+            "std": 0.0029653925162945803,
+            "min": 0.8733783082511676,
+            "max": 0.8786067065245646
+          },
+          "specificity": {
+            "values": [
+              0.9215,
+              0.923,
+              0.9145
+            ],
+            "mean": 0.9196666666666666,
+            "std": 0.004536885862938758,
+            "min": 0.9145,
+            "max": 0.923
+          },
+          "roc_auc": {
+            "values": [
+              0.94946125,
+              0.94672625,
+              0.9470215
+            ],
+            "mean": 0.9477363333333333,
+            "std": 0.0015010983548167088,
+            "min": 0.94672625,
+            "max": 0.94946125
+          },
+          "pr_auc": {
+            "values": [
+              0.957598684888472,
+              0.9562635282614453,
+              0.9549081334087851
+            ],
+            "mean": 0.9562567821862341,
+            "std": 0.0013452884257137538,
+            "min": 0.9549081334087851,
+            "max": 0.957598684888472
+          },
+          "near_grayscale_fpr": {
+            "values": [
+              0.09523809523809523,
+              0.19047619047619047,
+              0.11904761904761904
+            ],
+            "mean": 0.1349206349206349,
+            "std": 0.04956347617776506,
+            "min": 0.09523809523809523,
+            "max": 0.19047619047619047
+          }
+        },
+        "at_t_star": {
+          "accuracy_pct": {
+            "values": [
+              88.52499999999999,
+              88.325,
+              87.52499999999999
+            ],
+            "mean": 88.125,
+            "std": 0.5291502622129203,
+            "min": 87.52499999999999,
+            "max": 88.52499999999999
+          },
+          "person_precision": {
+            "values": [
+              0.9135802469135802,
+              0.9023622047244094,
+              0.8910891089108911
+            ],
+            "mean": 0.9023438535162936,
+            "std": 0.011245580231323365,
+            "min": 0.8910891089108911,
+            "max": 0.9135802469135802
+          },
+          "person_recall": {
+            "values": [
+              0.851,
+              0.8595,
+              0.855
+            ],
+            "mean": 0.8551666666666667,
+            "std": 0.004252450274057723,
+            "min": 0.851,
+            "max": 0.8595
+          },
+          "person_f1": {
+            "values": [
+              0.8811804297178358,
+              0.8804097311139565,
+              0.8726715998979332
+            ],
+            "mean": 0.8780872535765751,
+            "std": 0.0047058976465438225,
+            "min": 0.8726715998979332,
+            "max": 0.8811804297178358
+          },
+          "specificity": {
+            "values": [
+              0.9195,
+              0.907,
+              0.8955
+            ],
+            "mean": 0.9073333333333333,
+            "std": 0.01200347172002057,
+            "min": 0.8955,
+            "max": 0.9195
+          },
+          "roc_auc": {
+            "values": [
+              0.94946125,
+              0.94672625,
+              0.9470215
+            ],
+            "mean": 0.9477363333333333,
+            "std": 0.0015010983548167088,
+            "min": 0.94672625,
+            "max": 0.94946125
+          },
+          "pr_auc": {
+            "values": [
+              0.957598684888472,
+              0.9562635282614453,
+              0.9549081334087851
+            ],
+            "mean": 0.9562567821862341,
+            "std": 0.0013452884257137538,
+            "min": 0.9549081334087851,
+            "max": 0.957598684888472
+          },
+          "near_grayscale_fpr": {
+            "values": [
+              0.09523809523809523,
+              0.23809523809523808,
+              0.14285714285714285
+            ],
+            "mean": 0.15873015873015872,
+            "std": 0.07273929674533079,
+            "min": 0.09523809523809523,
+            "max": 0.23809523809523808
+          }
+        }
+      },
+      "val_f1_opt_threshold": {
+        "values": [
+          0.4889632735837919,
+          0.4540105582070673,
+          0.454490279770647
+        ],
+        "mean": 0.46582137052050204,
+        "std": 0.020042911246564654
+      }
+    }
+  }
+}

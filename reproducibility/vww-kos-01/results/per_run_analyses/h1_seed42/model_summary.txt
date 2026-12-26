@@ -1,0 +1,39 @@
+
+=====================================================
+KAN Person Detection Model Analysis Summary
+=====================================================
+
+Model Characteristics:
+- Model size: 0.29 MB
+- Total parameters: 76,406
+- Trainable parameters: 75,006
+- Image size: 128x128
+- Preprocessor type: fastres_se
+- Feature dimension: 32
+- KAN hidden dimensions: [12]
+- KAN grid points: 5
+- KAN spline degree: 3
+
+Performance Metrics (independent_test):
+- Accuracy: 85.78%
+- ROC AUC: 0.929
+- Person detection precision: 0.877
+- Person detection recall: 0.833
+
+Inference Performance (device: cuda:0):
+- Input resolution: 128x128
+- Single image inference: 1.14 ms
+- Batch inference (16 images): 0.07 ms per image
+- Batch inference (32 images): 0.04 ms per image
+
+Evaluation Dataset:
+- Split: independent_test
+- Directory: /home/dev/projects/StudyProjects/kan-image-iot/data/raw/coco-pilot/images
+- Dataset size: 4000
+- Dataset classes: ['no_person', 'person']
+
+The model is suitable for IoT deployment with excellent balance of accuracy,
+size and speed. The 0.29 MB model size allows 
+deployment on memory-constrained devices while maintaining good detection performance.
+
+=====================================================

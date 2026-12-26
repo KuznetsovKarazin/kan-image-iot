@@ -1,0 +1,824 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-22T16:16:26Z",
+    "environment": {
+      "python_version": "3.12.3",
+      "platform": "Linux-6.14.0-37-generic-x86_64-with-glibc2.39",
+      "torch_version": "2.14.0+cu130",
+      "torchvision_version": "0.29.2+cu132",
+      "cuda_available": true,
+      "torch_cuda_version": "13.0",
+      "cudnn_version": 92400,
+      "pykan_version": "0.2.8",
+      "scikit_learn_version": "1.10.0",
+      "numpy_version": "2.5.5",
+      "pillow_version": "13.0.0",
+      "gpu_model": "NVIDIA GeForce RTX 3090",
+      "gpu_total_memory_bytes": 25272516608,
+      "cpu_model": "AMD Ryzen 7 7700 8-Core Processor",
+      "os_cpu_count": 16,
+      "torch_num_threads": 8
+    },
+    "checkpoint": {
+      "checkpoint_path": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/kan_64_32-24-16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05/models/kan_person_detector_best.pt",
+      "epoch": 35,
+      "val_acc": 81.65631469979296,
+      "used_ema": true,
+      "kan_speed_status": {
+        "symbolic_enabled": false,
+        "save_act": false
+      },
+      "model_info_performance": {
+        "val_acc": 81.65631469979296,
+        "val_loss": 0.4710897764433985,
+        "train_acc": 79.394,
+        "train_loss": 0.48766289827346804
+      },
+      "model_info_config": {
+        "img_size": 128,
+        "preprocessor": {
+          "input_channels": 3,
+          "output_features": 64,
+          "conv_channels": [
+            16,
+            24,
+            32
+          ],
+          "kernel_size": [
+            3,
+            3,
+            3
+          ],
+          "pool_kernel_size": 2,
+          "final_pool_size": 4,
+          "use_batch_norm": true,
+          "dropout_rate": 0.05,
+          "l2_regularization": 1e-05,
+          "stochastic_depth_rate": 0.1
+        },
+        "kan": {
+          "feature_dim": 64,
+          "hidden_dims": [
+            32,
+            24,
+            16
+          ],
+          "grid": 5,
+          "degree": 3,
+          "dropout_rate": 0.05,
+          "weight_decay": 1e-05,
+          "activation_l1": 1e-05,
+          "use_batchnorm": true,
+          "seed": 42
+        },
+        "augmentation": {
+          "horizontal_flip_prob": 0.5,
+          "rotation_degrees": 10,
+          "translate": [
+            0.1,
+            0.1
+          ],
+          "scale": [
+            0.95,
+            1.05
+          ],
+          "brightness": 0.1,
+          "contrast": 0.1,
+          "saturation": 0.1,
+          "hue": 0.01,
+          "enable_color_jitter": false,
+          "enable_random_affine": false,
+          "enable_random_perspective": false,
+          "enable_random_grayscale": false,
+          "random_erase_prob": 0.05,
+          "random_erase_scale": [
+            0.02,
+            0.1
+          ],
+          "mixup_alpha": 0.2,
+          "mixup_prob": 0.2,
+          "cutmix_alpha": 0.1,
+          "cutmix_prob": 0.1
+        },
+        "training": {
+          "batch_size": 64,
+          "learning_rate": 0.002,
+          "weight_decay": 1e-05,
+          "lr_scheduler": "cosine",
+          "optimizer": "adamw",
+          "label_smoothing": 0.1,
+          "gradient_clip_val": 1.0,
+          "ema_decay": 0.99,
+          "enable_mixup": false,
+          "enable_cutmix": false
+        }
+      }
+    },
+    "src_analyze_py_run": {
+      "command_device": "cpu",
+      "evaluated_split": "test",
+      "evaluated_dir": "/home/dev/projects/StudyProjects/kan-image-iot/data/processed/vww_subset/test",
+      "evaluated_samples": 4000,
+      "generated_artifacts": {
+        "analysis_dir": [
+          "classification_report.txt",
+          "inference_time.json",
+          "model_analysis.json",
+          "model_analysis.md",
+          "model_architecture.txt",
+          "model_summary.txt",
+          "training_summary.json"
+        ],
+        "figures_dir": [
+          "confusion_matrix.png",
+          "confusion_matrix_normalized.png",
+          "misclassified_examples.png",
+          "roc_curve.png",
+          "training_metrics.png"
+        ]
+      },
+      "model_configuration_no_history": {
+        "best_epoch": 35,
+        "best_accuracy": 81.65631469979296,
+        "img_size": 128,
+        "feature_dim": 64,
+        "hidden_dims": [
+          32,
+          24,
+          16
+        ],
+        "grid": 5,
+        "degree": 3
+      },
+      "performance_metrics": {
+        "accuracy": 81.15,
+        "roc_auc": 0.8938330000000001,
+        "person_precision": 0.8682033096926713,
+        "person_recall": 0.7345
+      },
+      "inference_time_cpu_results": [
+        {
+          "image_size": 96,
+          "batch_size": 1,
+          "batch_time_ms": 1.0300731658935547,
+          "per_image_time_ms": 1.0300731658935547
+        },
+        {
+          "image_size": 96,
+          "batch_size": 4,
+          "batch_time_ms": 1.5330028533935547,
+          "per_image_time_ms": 0.38325071334838867
+        },
+        {
+          "image_size": 96,
+          "batch_size": 16,
+          "batch_time_ms": 3.6658573150634766,
+          "per_image_time_ms": 0.22911608219146729
+        },
+        {
+          "image_size": 96,
+          "batch_size": 32,
+          "batch_time_ms": 7.873101234436035,
+          "per_image_time_ms": 0.2460344135761261
+        },
+        {
+          "image_size": 128,
+          "batch_size": 1,
+          "batch_time_ms": 1.1687994003295898,
+          "per_image_time_ms": 1.1687994003295898
+        },
+        {
+          "image_size": 128,
+          "batch_size": 4,
+          "batch_time_ms": 1.9644451141357422,
+          "per_image_time_ms": 0.49111127853393555
+        },
+        {
+          "image_size": 128,
+          "batch_size": 16,
+          "batch_time_ms": 6.847720146179199,
+          "per_image_time_ms": 0.42798250913619995
+        },
+        {
+          "image_size": 128,
+          "batch_size": 32,
+          "batch_time_ms": 23.614368438720703,
+          "per_image_time_ms": 0.737949013710022
+        },
+        {
+          "image_size": 224,
+          "batch_size": 1,
+          "batch_time_ms": 1.6735458374023438,
+          "per_image_time_ms": 1.6735458374023438
+        },
+        {
+          "image_size": 224,
+          "batch_size": 4,
+          "batch_time_ms": 5.280032157897949,
+          "per_image_time_ms": 1.3200080394744873
+        },
+        {
+          "image_size": 224,
+          "batch_size": 16,
+          "batch_time_ms": 47.42706775665283,
+          "per_image_time_ms": 2.964191734790802
+        },
+        {
+          "image_size": 224,
+          "batch_size": 32,
+          "batch_time_ms": 87.47721672058105,
+          "per_image_time_ms": 2.733663022518158
+        }
+      ],
+      "classification_report_txt": "Classification Report for KAN Person Detection Model (Epoch 35)\n================================================================================\n\n              precision    recall  f1-score   support\n\n   no_person       0.77      0.89      0.82      2000\n      person       0.87      0.73      0.80      2000\n\n    accuracy                           0.81      4000\n   macro avg       0.82      0.81      0.81      4000\nweighted avg       0.82      0.81      0.81      4000\n",
+      "model_summary_txt": "\n=====================================================\nKAN Person Detection Model Analysis Summary\n=====================================================\n\nModel Characteristics:\n- Model size: 0.37 MB\n- Total parameters: 97,616\n- Trainable parameters: 89,224\n- Image size: 128x128\n- Feature dimension: 64\n- KAN hidden dimensions: [32, 24, 16]\n- KAN grid points: 5\n- KAN spline degree: 3\n\nPerformance Metrics:\n- Test accuracy: 81.15%\n- ROC AUC: 0.894\n- Person detection precision: 0.868\n- Person detection recall: 0.735\n\nInference Performance:\n- Single image inference: 1.03 ms\n- Batch inference (16 images): 0.23 ms per image\n- Batch inference (32 images): 0.25 ms per image\n\nTest Dataset:\n- Test dataset size: 4000\n- Test dataset classes: ['no_person', 'person']\n\nThe model is suitable for IoT deployment with excellent balance of accuracy,\nsize and speed. The 0.37 MB model size allows \ndeployment on memory-constrained devices while maintaining good detection performance.\n\n=====================================================\n"
+    },
+    "class_to_idx": {
+      "val": {
+        "no_person": 0,
+        "person": 1
+      },
+      "test": {
+        "no_person": 0,
+        "person": 1
+      }
+    },
+    "transform": {
+      "resize": [
+        128,
+        128
+      ],
+      "to_tensor": true,
+      "normalize_mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "normalize_std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    }
+  },
+  "quality_metrics": {
+    "val": {
+      "total_samples": 4830,
+      "class_counts": {
+        "no_person": 2415,
+        "person": 2415
+      },
+      "cross_entropy_loss_label_smoothing_0_1": 0.47108981013298035,
+      "cross_entropy_loss_label_smoothing_0_0": 0.4143736958503723,
+      "threshold_0_5": {
+        "threshold": 0.5,
+        "total_samples": 4830,
+        "accuracy": 0.8165631469979296,
+        "accuracy_pct": 81.65631469979296,
+        "person": {
+          "precision": 0.8712967459932006,
+          "recall": 0.7428571428571429,
+          "f1": 0.8019669199821189,
+          "support": 2415
+        },
+        "no_person": {
+          "precision": 0.7758931793576326,
+          "recall": 0.8902691511387164,
+          "f1": 0.829155418434246,
+          "support": 2415
+        },
+        "macro": {
+          "precision_macro": 0.8235949626754167,
+          "recall_macro": 0.8165631469979296,
+          "f1_macro": 0.8155611692081824
+        },
+        "confusion_matrix": [
+          [
+            2150,
+            265
+          ],
+          [
+            621,
+            1794
+          ]
+        ],
+        "tn": 2150,
+        "fp": 265,
+        "fn": 621,
+        "tp": 1794,
+        "roc_auc": 0.8967754159004497,
+        "pr_auc": 0.9096355814375112,
+        "pr_auc_trapezoid": 0.9096163448093546,
+        "matches_argmax": true,
+        "argmax_diff_count": 0
+      }
+    },
+    "test": {
+      "total_samples": 4000,
+      "class_counts": {
+        "no_person": 2000,
+        "person": 2000
+      },
+      "cross_entropy_loss_label_smoothing_0_1": 0.47527310252189636,
+      "cross_entropy_loss_label_smoothing_0_0": 0.41907209157943726,
+      "threshold_0_5": {
+        "threshold": 0.5,
+        "total_samples": 4000,
+        "accuracy": 0.8115,
+        "accuracy_pct": 81.15,
+        "person": {
+          "precision": 0.8682033096926713,
+          "recall": 0.7345,
+          "f1": 0.795774647887324,
+          "support": 2000
+        },
+        "no_person": {
+          "precision": 0.7699306759098787,
+          "recall": 0.8885,
+          "f1": 0.8249767873723306,
+          "support": 2000
+        },
+        "macro": {
+          "precision_macro": 0.819066992801275,
+          "recall_macro": 0.8115,
+          "f1_macro": 0.8103757176298273
+        },
+        "confusion_matrix": [
+          [
+            1777,
+            223
+          ],
+          [
+            531,
+            1469
+          ]
+        ],
+        "tn": 1777,
+        "fp": 223,
+        "fn": 531,
+        "tp": 1469,
+        "roc_auc": 0.89383325,
+        "pr_auc": 0.9065092985931216,
+        "pr_auc_trapezoid": 0.9064848591242298,
+        "matches_argmax": true,
+        "argmax_diff_count": 0
+      }
+    },
+    "f1_optimal_threshold_from_val": {
+      "best_f1_threshold_val": 0.3785482347011566,
+      "val_f1_person_from_pr_curve": 0.8156831027713818,
+      "num_pr_curve_thresholds_evaluated": 4829,
+      "val": {
+        "threshold": 0.3785482347011566,
+        "total_samples": 4830,
+        "accuracy": 0.8111801242236025,
+        "accuracy_pct": 81.11801242236025,
+        "person": {
+          "precision": 0.7966837741808133,
+          "recall": 0.8356107660455486,
+          "f1": 0.8156831042845594,
+          "support": 2415
+        },
+        "no_person": {
+          "precision": 0.827165868524162,
+          "recall": 0.7867494824016563,
+          "f1": 0.8064516129032258,
+          "support": 2415
+        },
+        "macro": {
+          "precision_macro": 0.8119248213524877,
+          "recall_macro": 0.8111801242236025,
+          "f1_macro": 0.8110673585938926
+        },
+        "confusion_matrix": [
+          [
+            1900,
+            515
+          ],
+          [
+            397,
+            2018
+          ]
+        ],
+        "tn": 1900,
+        "fp": 515,
+        "fn": 397,
+        "tp": 2018
+      },
+      "test": {
+        "threshold": 0.3785482347011566,
+        "total_samples": 4000,
+        "accuracy": 0.8115,
+        "accuracy_pct": 81.15,
+        "person": {
+          "precision": 0.8003857280617165,
+          "recall": 0.83,
+          "f1": 0.8149239077074129,
+          "support": 2000
+        },
+        "no_person": {
+          "precision": 0.8234683281412254,
+          "recall": 0.793,
+          "f1": 0.8079470198675497,
+          "support": 2000
+        },
+        "macro": {
+          "precision_macro": 0.811927028101471,
+          "recall_macro": 0.8115,
+          "f1_macro": 0.8114354637874812
+        },
+        "confusion_matrix": [
+          [
+            1586,
+            414
+          ],
+          [
+            340,
+            1660
+          ]
+        ],
+        "tn": 1586,
+        "fp": 414,
+        "fn": 340,
+        "tp": 1660
+      }
+    }
+  },
+  "model_architecture_and_size": {
+    "parameters": {
+      "total_params": 97616,
+      "trainable_params": 89224,
+      "non_trainable_params": 8392,
+      "submodules": {
+        "cnn_preprocessor": {
+          "total": 43976,
+          "trainable": 43976,
+          "non_trainable": 0,
+          "pct_of_total": 45.049991804622195
+        },
+        "kan_classifier": {
+          "total": 53640,
+          "trainable": 45248,
+          "non_trainable": 8392,
+          "pct_of_total": 54.950008195377805
+        }
+      }
+    },
+    "buffers": {
+      "count": 21,
+      "total_elements": 279,
+      "total_bytes": 1144,
+      "by_submodule": {
+        "cnn_preprocessor": {
+          "elements": 276,
+          "bytes": 1120
+        },
+        "kan_classifier": {
+          "elements": 3,
+          "bytes": 24
+        }
+      },
+      "by_category": {
+        "batchnorm_buffers": {
+          "elements": 279,
+          "bytes": 1144
+        },
+        "pykan_buffers": {
+          "elements": 0,
+          "bytes": 0
+        }
+      },
+      "details": [
+        {
+          "name": "preprocessor.conv_layers.0.1.running_mean",
+          "shape": [
+            16
+          ],
+          "dtype": "torch.float32",
+          "elements": 16,
+          "bytes": 64
+        },
+        {
+          "name": "preprocessor.conv_layers.0.1.running_var",
+          "shape": [
+            16
+          ],
+          "dtype": "torch.float32",
+          "elements": 16,
+          "bytes": 64
+        },
+        {
+          "name": "preprocessor.conv_layers.0.1.num_batches_tracked",
+          "shape": [],
+          "dtype": "torch.int64",
+          "elements": 1,
+          "bytes": 8
+        },
+        {
+          "name": "preprocessor.conv_layers.1.1.running_mean",
+          "shape": [
+            24
+          ],
+          "dtype": "torch.float32",
+          "elements": 24,
+          "bytes": 96
+        },
+        {
+          "name": "preprocessor.conv_layers.1.1.running_var",
+          "shape": [
+            24
+          ],
+          "dtype": "torch.float32",
+          "elements": 24,
+          "bytes": 96
+        },
+        {
+          "name": "preprocessor.conv_layers.1.1.num_batches_tracked",
+          "shape": [],
+          "dtype": "torch.int64",
+          "elements": 1,
+          "bytes": 8
+        },
+        {
+          "name": "preprocessor.conv_layers.2.1.running_mean",
+          "shape": [
+            32
+          ],
+          "dtype": "torch.float32",
+          "elements": 32,
+          "bytes": 128
+        },
+        {
+          "name": "preprocessor.conv_layers.2.1.running_var",
+          "shape": [
+            32
+          ],
+          "dtype": "torch.float32",
+          "elements": 32,
+          "bytes": 128
+        },
+        {
+          "name": "preprocessor.conv_layers.2.1.num_batches_tracked",
+          "shape": [],
+          "dtype": "torch.int64",
+          "elements": 1,
+          "bytes": 8
+        },
+        {
+          "name": "preprocessor.projection.1.running_mean",
+          "shape": [
+            64
+          ],
+          "dtype": "torch.float32",
+          "elements": 64,
+          "bytes": 256
+        },
+        {
+          "name": "preprocessor.projection.1.running_var",
+          "shape": [
+            64
+          ],
+          "dtype": "torch.float32",
+          "elements": 64,
+          "bytes": 256
+        },
+        {
+          "name": "preprocessor.projection.1.num_batches_tracked",
+          "shape": [],
+          "dtype": "torch.int64",
+          "elements": 1,
+          "bytes": 8
+        },
+        {
+          "name": "kan.bn_layers.0.running_mean",
+          "shape": [
+            32,
+            0
+          ],
+          "dtype": "torch.float32",
+          "elements": 0,
+          "bytes": 0
+        },
+        {
+          "name": "kan.bn_layers.0.running_var",
+          "shape": [
+            32,
+            0
+          ],
+          "dtype": "torch.float32",
+          "elements": 0,
+          "bytes": 0
+        },
+        {
+          "name": "kan.bn_layers.0.num_batches_tracked",
+          "shape": [],
+          "dtype": "torch.int64",
+          "elements": 1,
+          "bytes": 8
+        },
+        {
+          "name": "kan.bn_layers.1.running_mean",
+          "shape": [
+            24,
+            0
+          ],
+          "dtype": "torch.float32",
+          "elements": 0,
+          "bytes": 0
+        },
+        {
+          "name": "kan.bn_layers.1.running_var",
+          "shape": [
+            24,
+            0
+          ],
+          "dtype": "torch.float32",
+          "elements": 0,
+          "bytes": 0
+        },
+        {
+          "name": "kan.bn_layers.1.num_batches_tracked",
+          "shape": [],
+          "dtype": "torch.int64",
+          "elements": 1,
+          "bytes": 8
+        },
+        {
+          "name": "kan.bn_layers.2.running_mean",
+          "shape": [
+            16,
+            0
+          ],
+          "dtype": "torch.float32",
+          "elements": 0,
+          "bytes": 0
+        },
+        {
+          "name": "kan.bn_layers.2.running_var",
+          "shape": [
+            16,
+            0
+          ],
+          "dtype": "torch.float32",
+          "elements": 0,
+          "bytes": 0
+        },
+        {
+          "name": "kan.bn_layers.2.num_batches_tracked",
+          "shape": [],
+          "dtype": "torch.int64",
+          "elements": 1,
+          "bytes": 8
+        }
+      ]
+    },
+    "memory_size_fp32": {
+      "parameters_only": {
+        "bytes": 390464,
+        "kib": 381.3125,
+        "mib": 0.37237548828125,
+        "kb_decimal": 390.464,
+        "mb_decimal": 0.390464
+      },
+      "parameters_plus_buffers": {
+        "bytes": 391608,
+        "kib": 382.4296875,
+        "mib": 0.37346649169921875,
+        "kb_decimal": 391.608,
+        "mb_decimal": 0.391608
+      },
+      "model_get_model_size_mb_binary": 0.37237548828125
+    },
+    "disk_size": {
+      "full_checkpoint_pt": {
+        "path": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/kan_64_32-24-16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05/models/kan_person_detector_best.pt",
+        "bytes": 1062506,
+        "kib": 1037.603515625,
+        "mib": 1.013284683227539,
+        "kb_decimal": 1062.506,
+        "mb_decimal": 1.062506
+      },
+      "pure_state_dict_serialized": {
+        "bytes": 419102,
+        "kib": 409.279296875,
+        "mib": 0.3996868133544922,
+        "kb_decimal": 419.102,
+        "mb_decimal": 0.419102
+      }
+    }
+  },
+  "inference_latency_benchmarks": {
+    "cpu_bs1": {
+      "device": "cpu",
+      "batch_size": 1,
+      "img_size": 128,
+      "dtype": "torch.float32",
+      "warmup_iters": 30,
+      "measure_iters": 200,
+      "torch_num_threads": 8,
+      "batch_latency_ms": {
+        "mean": 1.0805132649966254,
+        "std": 0.1175667812371958,
+        "min": 0.9895319999486674,
+        "p50": 1.0438610006531235,
+        "p95": 1.3857739998456964,
+        "p99": 1.5250307112364678,
+        "max": 1.6727459988032933
+      },
+      "per_image_latency_ms": {
+        "mean": 1.0805132649966254,
+        "std": 0.1175667812371958,
+        "min": 0.9895319999486674,
+        "p50": 1.0438610006531235,
+        "p95": 1.3857739998456964,
+        "p99": 1.5250307112364678,
+        "max": 1.6727459988032933
+      },
+      "throughput_img_per_sec": 925.4860929478021
+    },
+    "cpu_bs64": {
+      "device": "cpu",
+      "batch_size": 64,
+      "img_size": 128,
+      "dtype": "torch.float32",
+      "warmup_iters": 30,
+      "measure_iters": 200,
+      "torch_num_threads": 8,
+      "batch_latency_ms": {
+        "mean": 63.184406414993646,
+        "std": 4.516657937722452,
+        "min": 53.38663799921051,
+        "p50": 63.900227500198525,
+        "p95": 70.44082340025852,
+        "p99": 73.23806755952319,
+        "max": 73.86103099997854
+      },
+      "per_image_latency_ms": {
+        "mean": 0.9872563502342757,
+        "std": 0.07057278027691331,
+        "min": 0.8341662187376642,
+        "p50": 0.998441054690602,
+        "p95": 1.1006378656290394,
+        "p99": 1.1443448056175498,
+        "max": 1.1540786093746647
+      },
+      "throughput_img_per_sec": 1012.9081466659599
+    },
+    "cuda_bs1": {
+      "device": "cuda:0",
+      "batch_size": 1,
+      "img_size": 128,
+      "dtype": "torch.float32",
+      "warmup_iters": 30,
+      "measure_iters": 200,
+      "torch_num_threads": 8,
+      "batch_latency_ms": {
+        "mean": 1.5745448600318923,
+        "std": 0.1339401781217551,
+        "min": 1.4782670004933607,
+        "p50": 1.5161069995883736,
+        "p95": 1.8453089996000922,
+        "p99": 2.0338010803061466,
+        "max": 2.2058009999454953
+      },
+      "per_image_latency_ms": {
+        "mean": 1.5745448600318923,
+        "std": 0.1339401781217551,
+        "min": 1.4782670004933607,
+        "p50": 1.5161069995883736,
+        "p95": 1.8453089996000922,
+        "p99": 2.0338010803061466,
+        "max": 2.2058009999454953
+      },
+      "throughput_img_per_sec": 635.1041658982933
+    },
+    "cuda_bs64": {
+      "device": "cuda:0",
+      "batch_size": 64,
+      "img_size": 128,
+      "dtype": "torch.float32",
+      "warmup_iters": 30,
+      "measure_iters": 200,
+      "torch_num_threads": 8,
+      "batch_latency_ms": {
+        "mean": 2.7985361849823676,
+        "std": 0.11426575538334324,
+        "min": 2.7042969995818567,
+        "p50": 2.7470414997878834,
+        "p95": 2.9945605011562293,
+        "p99": 3.2324090996189625,
+        "max": 3.4684700003708713
+      },
+      "per_image_latency_ms": {
+        "mean": 0.04372712789034949,
+        "std": 0.0017854024278647382,
+        "min": 0.04225464061846651,
+        "p50": 0.04292252343418568,
+        "p95": 0.04679000783056608,
+        "p99": 0.05050639218154629,
+        "max": 0.054194843755794864
+      },
+      "throughput_img_per_sec": 22869.098617855907
+    }
+  }
+}

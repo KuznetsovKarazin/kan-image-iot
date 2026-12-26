@@ -1,0 +1,66 @@
+{
+  "prediction_files": {
+    "val_predictions.csv": {
+      "rows": 4830,
+      "columns_primary": [
+        "p_Baseline_seed42 (from experiment_data/baseline_predictions.npz)",
+        "p_H2_seed43 (from experiment_data/followup_checks/results/exp2_fastres_se_wide_seed43_preds.npz)",
+        "p_H2_seed44 (from experiment_data/followup_checks/results/exp2_fastres_se_wide_seed44_preds.npz)",
+        "p_H3_seed43 (from experiment_data/followup_checks/results/exp2_mbconv_se_isoparam_seed43_preds.npz)",
+        "p_H3_seed44 (from experiment_data/followup_checks/results/exp2_mbconv_se_isoparam_seed44_preds.npz)",
+        "p_H1_MLP_seed42 (from experiment_data/followup_checks/results/exp1_h1_mlp_preds.npz)",
+        "p_H3_MLP_seed42 (from experiment_data/followup_checks/results/exp1_h3_mlp_preds.npz)"
+      ],
+      "columns_recovered_from_saved_weights": [
+        "p_H1_seed42 (not saved per-image during Stage 3.1; recovered from weights/h1_seed42/kan_person_detector_best.pt on RTX 3090 CUDA and verified 1-to-1 against results/stage3_val_summary.json)",
+        "p_H2_seed42 (not saved per-image during Stage 3.1; recovered from weights/h2_seed42/kan_person_detector_best.pt on RTX 3090 CUDA and verified 1-to-1 against results/stage3_val_summary.json)",
+        "p_H3_seed42 (not saved per-image during Stage 3.1; recovered from weights/h3_seed42/kan_person_detector_best.pt on RTX 3090 CUDA and verified 1-to-1 against results/stage3_val_summary.json)"
+      ]
+    },
+    "independent_test_predictions.csv": {
+      "rows": 4000,
+      "columns_primary": [
+        "p_Baseline_seed42 (from experiment_data/stage3_final_eval/independent_test_predictions.npz)",
+        "p_Baseline_seed42_stage2_npz (from experiment_data/baseline_predictions.npz; max |diff| vs stage3 npz = 8.64e-8)",
+        "p_H1_seed42 (from experiment_data/stage3_final_eval/independent_test_predictions.npz)",
+        "p_H2_seed42 (from experiment_data/stage3_final_eval/independent_test_predictions.npz)",
+        "p_H3_seed42 (from experiment_data/stage3_final_eval/independent_test_predictions.npz)",
+        "p_H2_seed43 (from experiment_data/followup_checks/results/exp2_fastres_se_wide_seed43_preds.npz)",
+        "p_H2_seed44 (from experiment_data/followup_checks/results/exp2_fastres_se_wide_seed44_preds.npz)",
+        "p_H3_seed43 (from experiment_data/followup_checks/results/exp2_mbconv_se_isoparam_seed43_preds.npz)",
+        "p_H3_seed44 (from experiment_data/followup_checks/results/exp2_mbconv_se_isoparam_seed44_preds.npz)",
+        "p_H1_MLP_seed42 (from experiment_data/followup_checks/results/exp1_h1_mlp_preds.npz)",
+        "p_H3_MLP_seed42 (from experiment_data/followup_checks/results/exp1_h3_mlp_preds.npz)"
+      ],
+      "columns_recovered_from_saved_weights": []
+    },
+    "edge_h1_predictions.csv": {
+      "rows": 4000,
+      "provenance": "Recovered deterministically from weights/h1_seed42/kan_person_detector_deploy_fp32.pt using the exact exp3_edge_deploy.py pipeline (seed=42 train calibration subset of 1,024 images) because exp3_edge_deploy.py originally stored only aggregate JSON metrics (results/followup/exp3_h1_edge_deploy.json). All 8 confusion matrices and metrics match results/followup/exp3_h1_edge_deploy.json 1-to-1."
+    }
+  },
+  "cuda_vs_cpu_boundary_discrepancies": {
+    "root_cause": "On NVIDIA GeForce RTX 3090 (Ampere), PyTorch enables torch.backends.cudnn.allow_tf32=True by default, so Conv2d layers in H1/H2/H3 execute in TF32 while CPU runs in strict IEEE-754 FP32 (max |p_cuda_tf32 - p_cpu| ~ 5.3e-4 to 1.2e-3). Setting torch.backends.cudnn.allow_tf32=False reduces max |p_cuda - p_cpu| to <= 1.43e-6 with 0 decision flips across all 4,000 test images.",
+    "observed_flips_at_threshold_0_5": [
+      {
+        "model": "H1_seed42",
+        "coco_id": 356387,
+        "filename": "person/COCO_val2014_000000356387.jpg",
+        "y_true": 1,
+        "p_cuda_tf32": 0.5001626964601078,
+        "p_cpu_fp32": 0.49995197914555534,
+        "impact": "1665 TP (85.775% Acc) on CUDA TF32 (results/independent_test_stage3_metrics.json) vs 1664 TP (85.750% Acc) on CPU FP32 (results/followup/exp3_h1_edge_deploy.json). Zero flips at frozen t*=0.465436."
+      },
+      {
+        "model": "H3_seed42",
+        "coco_id": 343792,
+        "filename": "person/COCO_train2014_000000343792.jpg",
+        "y_true": 1,
+        "p_cuda_tf32": 0.49991749879047637,
+        "p_cpu_fp32": 0.5000853063530394,
+        "impact": "1690 TP (88.325% Acc) on CUDA TF32 vs 1691 TP (88.350% Acc) on CPU FP32. Zero flips at frozen t*=0.488963. Shifts H3 vs H3-MLP @0.5 McNemar discordant pairs from (137, 153) p=0.3784 on CUDA TF32 to (136, 153) p=0.3466 on strict FP32; @t* remains invariant at (133, 166) p=0.0640."
+      }
+    ],
+    "h3_mlp_seed42_cpu_vs_cuda_note": "On CPU FP32 / CUDA allow_tf32=False, H3-MLP shows max|p_cuda_tf32 - p_cpu|=1.95e-3 with 0 decision flips at both 0.5 and t*=0.458548."
+  }
+}

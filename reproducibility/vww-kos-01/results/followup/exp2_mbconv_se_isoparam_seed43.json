@@ -1,0 +1,113 @@
+{
+  "model": "mbconv_se_isoparam",
+  "stage3_alias": "H3",
+  "seed": 43,
+  "checkpoint": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/followup_checks/runs/mbconv_se_isoparam_seed43/kan_64_16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_mbconv_se_wcos5/models/kan_person_detector_best.pt",
+  "best_epoch": 47,
+  "train_time_sec": 2134.316426038742,
+  "val_f1_opt_threshold": 0.4540105582070673,
+  "val": {
+    "at_0_5": {
+      "threshold": 0.5,
+      "accuracy": 0.8780538302277433,
+      "accuracy_pct": 87.80538302277434,
+      "person_precision": 0.9108910891089109,
+      "person_recall": 0.8380952380952381,
+      "person_f1": 0.872978218675868,
+      "specificity": 0.9180124223602485,
+      "roc_auc": 0.9449974923806952,
+      "pr_auc": 0.9541170886225483,
+      "brier_score": 0.09072942781068692,
+      "confusion_matrix": [
+        [
+          2217,
+          198
+        ],
+        [
+          391,
+          2024
+        ]
+      ],
+      "near_grayscale_fpr": 0.14285714285714285,
+      "near_grayscale_fp": 7,
+      "near_grayscale_neg_count": 49
+    },
+    "at_t_star": {
+      "threshold": 0.4540105582070673,
+      "accuracy": 0.8786749482401657,
+      "accuracy_pct": 87.86749482401657,
+      "person_precision": 0.8967462039045553,
+      "person_recall": 0.8559006211180125,
+      "person_f1": 0.8758474576271187,
+      "specificity": 0.9014492753623189,
+      "roc_auc": 0.9449974923806952,
+      "pr_auc": 0.9541170886225483,
+      "brier_score": 0.09072942781068692,
+      "confusion_matrix": [
+        [
+          2177,
+          238
+        ],
+        [
+          348,
+          2067
+        ]
+      ],
+      "near_grayscale_fpr": 0.22448979591836735,
+      "near_grayscale_fp": 11,
+      "near_grayscale_neg_count": 49
+    }
+  },
+  "independent_test": {
+    "at_0_5": {
+      "threshold": 0.5,
+      "accuracy": 0.88325,
+      "accuracy_pct": 88.325,
+      "person_precision": 0.9163498098859315,
+      "person_recall": 0.8435,
+      "person_f1": 0.8784170788857069,
+      "specificity": 0.923,
+      "roc_auc": 0.94672625,
+      "pr_auc": 0.9562635282614453,
+      "brier_score": 0.08862237583298549,
+      "confusion_matrix": [
+        [
+          1846,
+          154
+        ],
+        [
+          313,
+          1687
+        ]
+      ],
+      "near_grayscale_fpr": 0.19047619047619047,
+      "near_grayscale_fp": 8,
+      "near_grayscale_neg_count": 42
+    },
+    "at_t_star": {
+      "threshold": 0.4540105582070673,
+      "accuracy": 0.88325,
+      "accuracy_pct": 88.325,
+      "person_precision": 0.9023622047244094,
+      "person_recall": 0.8595,
+      "person_f1": 0.8804097311139565,
+      "specificity": 0.907,
+      "roc_auc": 0.94672625,
+      "pr_auc": 0.9562635282614453,
+      "brier_score": 0.08862237583298549,
+      "confusion_matrix": [
+        [
+          1814,
+          186
+        ],
+        [
+          281,
+          1719
+        ]
+      ],
+      "near_grayscale_fpr": 0.23809523809523808,
+      "near_grayscale_fp": 10,
+      "near_grayscale_neg_count": 42
+    }
+  }
+}

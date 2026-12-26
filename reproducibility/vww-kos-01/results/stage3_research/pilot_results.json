@@ -1,0 +1,189 @@
+{
+  "protocol": {"seed": 42, "precision": "float32", "epochs": 5, "batch_size": 64, "train_split": "data/processed/vww_subset/train (100,000)", "val_split": "data/processed/vww_subset/val (4,830)", "ema_decay": 0.99, "param_budget_max": 155000, "hardware": {"gpu": "NVIDIA GeForce RTX 3090", "cpu_threads_bench": 8}},
+  "full_results_file": "experiment_data/stage3_research/pilot_results_full.json",
+  "task1_diagnostics": {
+    "checkpoint": "experiment_data/kan_64_32-24-16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05/models/kan_person_detector_best.pt",
+    "val_parity": {
+      "val_acc_05": 0.816563,
+      "val_person_prec_05": 0.871297,
+      "val_person_rec_05": 0.742857,
+      "val_person_f1_05": 0.801967,
+      "val_f1_opt_threshold": 0.378548,
+      "val_acc_f1opt": 0.81118,
+      "val_person_prec_f1opt": 0.796684,
+      "val_person_rec_f1opt": 0.835611,
+      "val_person_f1_f1opt": 0.815683,
+      "val_roc_auc": 0.896775,
+      "val_pr_auc": 0.909635
+    },
+    "kan_layer_input_stats_val": {
+      "layer_0": {"pct_lt_neg1": 0.0, "pct_eq_0": 61.732, "pct_in_neg1_pos1": 94.941, "pct_gt_pos1": 5.059, "pct_outside_neg2p2_pos2p2": 0.375, "min": 0.0, "mean": 0.205, "std": 0.388, "max": 6.192},
+      "layer_1": {"pct_lt_neg1": 48.371, "pct_eq_0": 0.0, "pct_in_neg1_pos1": 43.12, "pct_gt_pos1": 8.509, "pct_outside_neg2p2_pos2p2": 29.728, "min": -24.457, "mean": -1.725, "std": 3.175, "max": 10.119},
+      "layer_2": {"pct_lt_neg1": 18.923, "pct_eq_0": 0.0, "pct_in_neg1_pos1": 74.162, "pct_gt_pos1": 6.914, "pct_outside_neg2p2_pos2p2": 8.1, "min": -15.052, "mean": -0.361, "std": 1.229, "max": 8.368},
+      "layer_3": {"pct_lt_neg1": 12.378, "pct_eq_0": 0.0, "pct_in_neg1_pos1": 81.791, "pct_gt_pos1": 5.831, "pct_outside_neg2p2_pos2p2": 4.353, "min": -5.446, "mean": -0.096, "std": 0.885, "max": 6.344}
+    },
+    "frozen_head_comparison": {
+      "trained_baseline_kan": {"feature_space": "post_relu_64", "total_params": 53640, "best_C": null, "best_epoch_by_auc": null, "metrics": {"val_acc_05": 0.8166, "val_person_prec_05": 0.8713, "val_person_rec_05": 0.7429, "val_person_f1_05": 0.802, "val_f1_opt_threshold": 0.378548, "val_acc_f1opt": 0.8112, "val_person_prec_f1opt": 0.7967, "val_person_rec_f1opt": 0.8356, "val_person_f1_f1opt": 0.8157, "val_roc_auc": 0.896775, "val_pr_auc": 0.909635}},
+      "logreg_post_relu_64": {"feature_space": "post_relu_64", "total_params": 65, "best_C": 0.1, "best_epoch_by_auc": null, "metrics": {"val_acc_05": 0.8089, "val_person_prec_05": 0.8221, "val_person_rec_05": 0.7884, "val_person_f1_05": 0.8049, "val_f1_opt_threshold": 0.476861, "val_acc_f1opt": 0.8095, "val_person_prec_f1opt": 0.8137, "val_person_rec_f1opt": 0.8029, "val_person_f1_f1opt": 0.8083, "val_roc_auc": 0.886353, "val_pr_auc": 0.89918}},
+      "logreg_pre_relu_64": {"feature_space": "pre_relu_64", "total_params": 65, "best_C": 0.01, "best_epoch_by_auc": null, "metrics": {"val_acc_05": 0.7805, "val_person_prec_05": 0.8173, "val_person_rec_05": 0.7226, "val_person_f1_05": 0.767, "val_f1_opt_threshold": 0.423125, "val_acc_f1opt": 0.7803, "val_person_prec_f1opt": 0.7741, "val_person_rec_f1opt": 0.7917, "val_person_f1_f1opt": 0.7828, "val_roc_auc": 0.857209, "val_pr_auc": 0.869686}},
+      "mlp_64_64_32_2_post_relu_64": {"feature_space": "post_relu_64", "total_params": 6498, "best_C": null, "best_epoch_by_auc": 6, "metrics": {"val_acc_05": 0.8124, "val_person_prec_05": 0.8325, "val_person_rec_05": 0.7822, "val_person_f1_05": 0.8066, "val_f1_opt_threshold": 0.371067, "val_acc_f1opt": 0.8041, "val_person_prec_f1opt": 0.7779, "val_person_rec_f1opt": 0.8513, "val_person_f1_f1opt": 0.813, "val_roc_auc": 0.893391, "val_pr_auc": 0.905955}},
+      "mlp_64_64_32_2_pre_relu_64": {"feature_space": "pre_relu_64", "total_params": 6498, "best_C": null, "best_epoch_by_auc": 14, "metrics": {"val_acc_05": 0.8056, "val_person_prec_05": 0.8388, "val_person_rec_05": 0.7565, "val_person_f1_05": 0.7956, "val_f1_opt_threshold": 0.373047, "val_acc_f1opt": 0.8004, "val_person_prec_f1opt": 0.78, "val_person_rec_f1opt": 0.8369, "val_person_f1_f1opt": 0.8074, "val_roc_auc": 0.888362, "val_pr_auc": 0.902059}},
+      "fresh_kan_tanh_post_relu": {"feature_space": "post_relu_64", "total_params": 53640, "best_C": null, "best_epoch_by_auc": 5, "metrics": {"val_acc_05": 0.8106, "val_person_prec_05": 0.8278, "val_person_rec_05": 0.7843, "val_person_f1_05": 0.8054, "val_f1_opt_threshold": 0.415538, "val_acc_f1opt": 0.8083, "val_person_prec_f1opt": 0.7965, "val_person_rec_f1opt": 0.8282, "val_person_f1_f1opt": 0.812, "val_roc_auc": 0.89203, "val_pr_auc": 0.904396}},
+      "fresh_kan_lntanh_post_relu": {"feature_space": "post_relu_64", "total_params": 53768, "best_C": null, "best_epoch_by_auc": 4, "metrics": {"val_acc_05": 0.8099, "val_person_prec_05": 0.8259, "val_person_rec_05": 0.7855, "val_person_f1_05": 0.8052, "val_f1_opt_threshold": 0.383591, "val_acc_f1opt": 0.7994, "val_person_prec_f1opt": 0.7768, "val_person_rec_f1opt": 0.8402, "val_person_f1_f1opt": 0.8072, "val_roc_auc": 0.886341, "val_pr_auc": 0.899474}},
+      "fresh_kan_tanh_pre_relu": {"feature_space": "pre_relu_64", "total_params": 53640, "best_C": null, "best_epoch_by_auc": 4, "metrics": {"val_acc_05": 0.8128, "val_person_prec_05": 0.8283, "val_person_rec_05": 0.7892, "val_person_f1_05": 0.8083, "val_f1_opt_threshold": 0.451131, "val_acc_f1opt": 0.8149, "val_person_prec_f1opt": 0.8152, "val_person_rec_f1opt": 0.8145, "val_person_f1_f1opt": 0.8148, "val_roc_auc": 0.891239, "val_pr_auc": 0.903977}},
+      "fresh_kan_lntanh_pre_relu": {"feature_space": "pre_relu_64", "total_params": 53768, "best_C": null, "best_epoch_by_auc": 5, "metrics": {"val_acc_05": 0.8095, "val_person_prec_05": 0.8366, "val_person_rec_05": 0.7694, "val_person_f1_05": 0.8016, "val_f1_opt_threshold": 0.374315, "val_acc_f1opt": 0.8008, "val_person_prec_f1opt": 0.7826, "val_person_rec_f1opt": 0.8331, "val_person_f1_f1opt": 0.8071, "val_roc_auc": 0.88678, "val_pr_auc": 0.899763}}
+    }
+  },
+  "pilots": {
+    "control_baseline_5ep": {
+      "spec": {"desc": "Stage 1 Baseline (conv=[16,24,32], ReLU, KAN [64,32,24,16,2], reg=False)", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 97616, "trainable_params": 89224, "non_trainable_params": 8392, "cnn_params": 43976, "kan_params": 53640, "fp32_kib": 381.312, "fp32_kb": 390.464, "fp32_mib": 0.372, "fp32_mb": 0.39},
+      "gpu_avg_epoch_time_s": 19.87,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.52345, "val_ce_loss_raw": 0.482431, "val_acc_05": 0.7741, "val_person_prec_05": 0.7958, "val_person_rec_05": 0.7375, "val_person_f1_05": 0.7655, "val_f1_opt_threshold": 0.437657, "val_acc_f1opt": 0.7737, "val_person_prec_f1opt": 0.757, "val_person_rec_f1opt": 0.8062, "val_person_f1_f1opt": 0.7808, "val_roc_auc": 0.852116, "val_pr_auc": 0.864741},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.525633, "val_ce_loss_raw": 0.485047, "val_acc_05": 0.7704, "val_person_prec_05": 0.8198, "val_person_rec_05": 0.6932, "val_person_f1_05": 0.7512, "val_f1_opt_threshold": 0.407452, "val_acc_f1opt": 0.7772, "val_person_prec_f1opt": 0.7675, "val_person_rec_f1opt": 0.7954, "val_person_f1_f1opt": 0.7812, "val_roc_auc": 0.852145, "val_pr_auc": 0.865207},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.52345, "val_ce_loss_raw": 0.482431, "val_acc_05": 0.7741, "val_person_prec_05": 0.7958, "val_person_rec_05": 0.7375, "val_person_f1_05": 0.7655, "val_f1_opt_threshold": 0.437657, "val_acc_f1opt": 0.7737, "val_person_prec_f1opt": 0.757, "val_person_rec_f1opt": 0.8062, "val_person_f1_f1opt": 0.7808, "val_roc_auc": 0.852116, "val_pr_auc": 0.864741},
+      "spline_in_grid_val": {"layer_0": 90.36, "layer_1": 71.11, "layer_2": 84.31, "layer_3": 86.69},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 1.26, "std_ms": 0.18, "p50_ms": 1.186, "p95_ms": 1.623}
+    },
+    "pilot_a1_tanh_basekan": {
+      "spec": {"desc": "Baseline CNN + BN+Tanh input alignment + KAN [64,32,24,16,2] (reg=False)", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 97552, "trainable_params": 89160, "non_trainable_params": 8392, "cnn_params": 43912, "kan_params": 53640, "fp32_kib": 381.062, "fp32_kb": 390.208, "fp32_mib": 0.372, "fp32_mb": 0.39},
+      "gpu_avg_epoch_time_s": 19.87,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.533903, "val_ce_loss_raw": 0.496093, "val_acc_05": 0.7654, "val_person_prec_05": 0.8085, "val_person_rec_05": 0.6957, "val_person_f1_05": 0.7478, "val_f1_opt_threshold": 0.439284, "val_acc_f1opt": 0.7754, "val_person_prec_f1opt": 0.778, "val_person_rec_f1opt": 0.7706, "val_person_f1_f1opt": 0.7743, "val_roc_auc": 0.843814, "val_pr_auc": 0.8579},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.537567, "val_ce_loss_raw": 0.500235, "val_acc_05": 0.7563, "val_person_prec_05": 0.8201, "val_person_rec_05": 0.6567, "val_person_f1_05": 0.7294, "val_f1_opt_threshold": 0.408686, "val_acc_f1opt": 0.7718, "val_person_prec_f1opt": 0.7727, "val_person_rec_f1opt": 0.7702, "val_person_f1_f1opt": 0.7715, "val_roc_auc": 0.843276, "val_pr_auc": 0.857912},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.533903, "val_ce_loss_raw": 0.496093, "val_acc_05": 0.7654, "val_person_prec_05": 0.8085, "val_person_rec_05": 0.6957, "val_person_f1_05": 0.7478, "val_f1_opt_threshold": 0.439284, "val_acc_f1opt": 0.7754, "val_person_prec_f1opt": 0.778, "val_person_rec_f1opt": 0.7706, "val_person_f1_f1opt": 0.7743, "val_roc_auc": 0.843814, "val_pr_auc": 0.8579},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 84.1, "layer_2": 84.51, "layer_3": 87.6},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 1.091, "std_ms": 0.105, "p50_ms": 1.06, "p95_ms": 1.338}
+    },
+    "pilot_a1b_tanh_compactkan": {
+      "spec": {"desc": "Baseline CNN + BN+Tanh input alignment + KAN [64,24,16,8,2] (reg=False)", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 78480, "trainable_params": 72808, "non_trainable_params": 5672, "cnn_params": 43912, "kan_params": 34568, "fp32_kib": 306.562, "fp32_kb": 313.92, "fp32_mib": 0.299, "fp32_mb": 0.314},
+      "gpu_avg_epoch_time_s": 19.7,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.531317, "val_ce_loss_raw": 0.492014, "val_acc_05": 0.7671, "val_person_prec_05": 0.819, "val_person_rec_05": 0.6857, "val_person_f1_05": 0.7465, "val_f1_opt_threshold": 0.37724, "val_acc_f1opt": 0.7602, "val_person_prec_f1opt": 0.7327, "val_person_rec_f1opt": 0.8195, "val_person_f1_f1opt": 0.7737, "val_roc_auc": 0.845882, "val_pr_auc": 0.860488},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.534164, "val_ce_loss_raw": 0.494608, "val_acc_05": 0.7619, "val_person_prec_05": 0.8272, "val_person_rec_05": 0.6621, "val_person_f1_05": 0.7355, "val_f1_opt_threshold": 0.369413, "val_acc_f1opt": 0.7631, "val_person_prec_f1opt": 0.7425, "val_person_rec_f1opt": 0.8058, "val_person_f1_f1opt": 0.7728, "val_roc_auc": 0.845463, "val_pr_auc": 0.860247},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.531317, "val_ce_loss_raw": 0.492014, "val_acc_05": 0.7671, "val_person_prec_05": 0.819, "val_person_rec_05": 0.6857, "val_person_f1_05": 0.7465, "val_f1_opt_threshold": 0.37724, "val_acc_f1opt": 0.7602, "val_person_prec_f1opt": 0.7327, "val_person_rec_f1opt": 0.8195, "val_person_f1_f1opt": 0.7737, "val_roc_auc": 0.845882, "val_pr_auc": 0.860488},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 77.52, "layer_2": 76.0, "layer_3": 80.42},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 1.065, "std_ms": 0.125, "p50_ms": 1.024, "p95_ms": 1.272}
+    },
+    "pilot_a2_regkan_bn": {
+      "spec": {"desc": "Baseline CNN + BN+Tanh + RegularizedKAN [64,32,24,16,2] (inter-layer BN+Dropout, reg=True)", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 97696, "trainable_params": 89304, "non_trainable_params": 8392, "cnn_params": 43912, "kan_params": 53784, "fp32_kib": 381.625, "fp32_kb": 390.784, "fp32_mib": 0.373, "fp32_mb": 0.391},
+      "gpu_avg_epoch_time_s": 20.21,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.52819, "val_ce_loss_raw": 0.490533, "val_acc_05": 0.7716, "val_person_prec_05": 0.8115, "val_person_rec_05": 0.7077, "val_person_f1_05": 0.756, "val_f1_opt_threshold": 0.415888, "val_acc_f1opt": 0.7673, "val_person_prec_f1opt": 0.7505, "val_person_rec_f1opt": 0.8008, "val_person_f1_f1opt": 0.7748, "val_roc_auc": 0.85062, "val_pr_auc": 0.861823},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.531387, "val_ce_loss_raw": 0.493949, "val_acc_05": 0.766, "val_person_prec_05": 0.831, "val_person_rec_05": 0.6679, "val_person_f1_05": 0.7406, "val_f1_opt_threshold": 0.363747, "val_acc_f1opt": 0.7602, "val_person_prec_f1opt": 0.729, "val_person_rec_f1opt": 0.8286, "val_person_f1_f1opt": 0.7756, "val_roc_auc": 0.850488, "val_pr_auc": 0.861654},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.52819, "val_ce_loss_raw": 0.490533, "val_acc_05": 0.7716, "val_person_prec_05": 0.8115, "val_person_rec_05": 0.7077, "val_person_f1_05": 0.756, "val_f1_opt_threshold": 0.415888, "val_acc_f1opt": 0.7673, "val_person_prec_f1opt": 0.7505, "val_person_rec_f1opt": 0.8008, "val_person_f1_f1opt": 0.7748, "val_roc_auc": 0.85062, "val_pr_auc": 0.861823},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 68.78, "layer_2": 68.25, "layer_3": 74.75},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 1.077, "std_ms": 0.083, "p50_ms": 1.054, "p95_ms": 1.223}
+    },
+    "pilot_a2b_regkan_bntanh": {
+      "spec": {"desc": "Baseline CNN + BN+Tanh + AlignedRegKAN [64,32,24,16,2] (inter-layer BN+Tanh+Dropout, reg=True)", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 97696, "trainable_params": 89304, "non_trainable_params": 8392, "cnn_params": 43912, "kan_params": 53784, "fp32_kib": 381.625, "fp32_kb": 390.784, "fp32_mib": 0.373, "fp32_mb": 0.391},
+      "gpu_avg_epoch_time_s": 20.7,
+      "best_overall": {"source": "raw", "epoch": 4, "val_ce_loss_ls01": 0.541432, "val_ce_loss_raw": 0.508784, "val_acc_05": 0.765, "val_person_prec_05": 0.7766, "val_person_rec_05": 0.7441, "val_person_f1_05": 0.76, "val_f1_opt_threshold": 0.414871, "val_acc_f1opt": 0.7499, "val_person_prec_f1opt": 0.7165, "val_person_rec_f1opt": 0.8269, "val_person_f1_f1opt": 0.7678, "val_roc_auc": 0.838749, "val_pr_auc": 0.845238},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.534653, "val_ce_loss_raw": 0.500518, "val_acc_05": 0.7615, "val_person_prec_05": 0.8029, "val_person_rec_05": 0.6932, "val_person_f1_05": 0.744, "val_f1_opt_threshold": 0.386325, "val_acc_f1opt": 0.7667, "val_person_prec_f1opt": 0.7382, "val_person_rec_f1opt": 0.8265, "val_person_f1_f1opt": 0.7798, "val_roc_auc": 0.847173, "val_pr_auc": 0.856093},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.533412, "val_ce_loss_raw": 0.499016, "val_acc_05": 0.7644, "val_person_prec_05": 0.7906, "val_person_rec_05": 0.7193, "val_person_f1_05": 0.7533, "val_f1_opt_threshold": 0.36904, "val_acc_f1opt": 0.7555, "val_person_prec_f1opt": 0.712, "val_person_rec_f1opt": 0.858, "val_person_f1_f1opt": 0.7782, "val_roc_auc": 0.847029, "val_pr_auc": 0.855736},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 100.0, "layer_2": 100.0, "layer_3": 100.0},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 1.088, "std_ms": 0.1, "p50_ms": 1.054, "p95_ms": 1.327}
+    },
+    "pilot_b1_mbconv_se_dualpool": {
+      "spec": {"desc": "5-stage MBConv-SE (16->24->40->64->96) + DualPool + BN+Tanh + KAN [64,24,16,8,2] (reg=False)", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 115240, "trainable_params": 109568, "non_trainable_params": 5672, "cnn_params": 80672, "kan_params": 34568, "fp32_kib": 450.156, "fp32_kb": 460.96, "fp32_mib": 0.44, "fp32_mb": 0.461},
+      "gpu_avg_epoch_time_s": 27.43,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.468883, "val_ce_loss_raw": 0.408396, "val_acc_05": 0.8201, "val_person_prec_05": 0.8426, "val_person_rec_05": 0.7872, "val_person_f1_05": 0.814, "val_f1_opt_threshold": 0.413439, "val_acc_f1opt": 0.8124, "val_person_prec_f1opt": 0.7972, "val_person_rec_f1opt": 0.8381, "val_person_f1_f1opt": 0.8171, "val_roc_auc": 0.89633, "val_pr_auc": 0.909553},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.470344, "val_ce_loss_raw": 0.410575, "val_acc_05": 0.817, "val_person_prec_05": 0.8494, "val_person_rec_05": 0.7706, "val_person_f1_05": 0.8081, "val_f1_opt_threshold": 0.355842, "val_acc_f1opt": 0.8031, "val_person_prec_f1opt": 0.7707, "val_person_rec_f1opt": 0.8629, "val_person_f1_f1opt": 0.8142, "val_roc_auc": 0.895177, "val_pr_auc": 0.908898},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.468883, "val_ce_loss_raw": 0.408396, "val_acc_05": 0.8201, "val_person_prec_05": 0.8426, "val_person_rec_05": 0.7872, "val_person_f1_05": 0.814, "val_f1_opt_threshold": 0.413439, "val_acc_f1opt": 0.8124, "val_person_prec_f1opt": 0.7972, "val_person_rec_f1opt": 0.8381, "val_person_f1_f1opt": 0.8171, "val_roc_auc": 0.89633, "val_pr_auc": 0.909553},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 59.5, "layer_2": 60.25, "layer_3": 64.16},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 2.115, "std_ms": 0.198, "p50_ms": 2.048, "p95_ms": 2.304}
+    },
+    "pilot_b2_dwsres_se_dualpool": {
+      "spec": {"desc": "5-stage DWSRes-SE (24->32->48->64->96->128) + DualPool + BN+Tanh + KAN [64,24,16,8,2] (reg=False)", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 109384, "trainable_params": 103712, "non_trainable_params": 5672, "cnn_params": 74816, "kan_params": 34568, "fp32_kib": 427.281, "fp32_kb": 437.536, "fp32_mib": 0.417, "fp32_mb": 0.438},
+      "gpu_avg_epoch_time_s": 25.13,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.489602, "val_ce_loss_raw": 0.433249, "val_acc_05": 0.8046, "val_person_prec_05": 0.8494, "val_person_rec_05": 0.7404, "val_person_f1_05": 0.7912, "val_f1_opt_threshold": 0.410745, "val_acc_f1opt": 0.8017, "val_person_prec_f1opt": 0.7999, "val_person_rec_f1opt": 0.8046, "val_person_f1_f1opt": 0.8022, "val_roc_auc": 0.880494, "val_pr_auc": 0.89627},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.492012, "val_ce_loss_raw": 0.436758, "val_acc_05": 0.8019, "val_person_prec_05": 0.8584, "val_person_rec_05": 0.723, "val_person_f1_05": 0.7849, "val_f1_opt_threshold": 0.388651, "val_acc_f1opt": 0.7986, "val_person_prec_f1opt": 0.7924, "val_person_rec_f1opt": 0.8091, "val_person_f1_f1opt": 0.8007, "val_roc_auc": 0.879963, "val_pr_auc": 0.89573},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.489602, "val_ce_loss_raw": 0.433249, "val_acc_05": 0.8046, "val_person_prec_05": 0.8494, "val_person_rec_05": 0.7404, "val_person_f1_05": 0.7912, "val_f1_opt_threshold": 0.410745, "val_acc_f1opt": 0.8017, "val_person_prec_f1opt": 0.7999, "val_person_rec_f1opt": 0.8046, "val_person_f1_f1opt": 0.8022, "val_roc_auc": 0.880494, "val_pr_auc": 0.89627},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 66.24, "layer_2": 61.2, "layer_3": 65.13},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 1.793, "std_ms": 0.102, "p50_ms": 1.759, "p95_ms": 1.97}
+    },
+    "pilot_b3_dwsres_se_basekan": {
+      "spec": {"desc": "5-stage DWSRes-SE (24->32->48->64->96->128) + DualPool + BN+Tanh + KAN [64,32,24,16,2] (reg=False)", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 128456, "trainable_params": 120064, "non_trainable_params": 8392, "cnn_params": 74816, "kan_params": 53640, "fp32_kib": 501.781, "fp32_kb": 513.824, "fp32_mib": 0.49, "fp32_mb": 0.514},
+      "gpu_avg_epoch_time_s": 25.06,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.483039, "val_ce_loss_raw": 0.425394, "val_acc_05": 0.8075, "val_person_prec_05": 0.8349, "val_person_rec_05": 0.7665, "val_person_f1_05": 0.7992, "val_f1_opt_threshold": 0.483785, "val_acc_f1opt": 0.8087, "val_person_prec_f1opt": 0.8248, "val_person_rec_f1opt": 0.7839, "val_person_f1_f1opt": 0.8038, "val_roc_auc": 0.885781, "val_pr_auc": 0.899587},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.484985, "val_ce_loss_raw": 0.42827, "val_acc_05": 0.8075, "val_person_prec_05": 0.8404, "val_person_rec_05": 0.759, "val_person_f1_05": 0.7977, "val_f1_opt_threshold": 0.46077, "val_acc_f1opt": 0.8085, "val_person_prec_f1opt": 0.8184, "val_person_rec_f1opt": 0.793, "val_person_f1_f1opt": 0.8055, "val_roc_auc": 0.884489, "val_pr_auc": 0.898401},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.483039, "val_ce_loss_raw": 0.425394, "val_acc_05": 0.8075, "val_person_prec_05": 0.8349, "val_person_rec_05": 0.7665, "val_person_f1_05": 0.7992, "val_f1_opt_threshold": 0.483785, "val_acc_f1opt": 0.8087, "val_person_prec_f1opt": 0.8248, "val_person_rec_f1opt": 0.7839, "val_person_f1_f1opt": 0.8038, "val_roc_auc": 0.885781, "val_pr_auc": 0.899587},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 70.2, "layer_2": 69.58, "layer_3": 78.77},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 1.822, "std_ms": 0.177, "p50_ms": 1.744, "p95_ms": 2.276}
+    },
+    "pilot_c1_mbconv_vwwaug_onecycle_128": {
+      "spec": {"desc": "5-stage MBConv-SE + DualPool + KAN [64,24,16,8,2] + VWW strong aug (RRC+ColorJitter+Grayscale) + OneCycleLR(3e-3)", "img_size": 128, "aug_regime": "vww_strong", "scheduler": "onecycle", "lr": 0.003, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 115240, "trainable_params": 109568, "non_trainable_params": 5672, "cnn_params": 80672, "kan_params": 34568, "fp32_kib": 450.156, "fp32_kb": 460.96, "fp32_mib": 0.44, "fp32_mb": 0.461},
+      "gpu_avg_epoch_time_s": 29.15,
+      "best_overall": {"source": "raw", "epoch": 5, "val_ce_loss_ls01": 0.48279, "val_ce_loss_raw": 0.428486, "val_acc_05": 0.8066, "val_person_prec_05": 0.86, "val_person_rec_05": 0.7325, "val_person_f1_05": 0.7911, "val_f1_opt_threshold": 0.402239, "val_acc_f1opt": 0.8087, "val_person_prec_f1opt": 0.8077, "val_person_rec_f1opt": 0.8104, "val_person_f1_f1opt": 0.809, "val_roc_auc": 0.88651, "val_pr_auc": 0.902123},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.48279, "val_ce_loss_raw": 0.428486, "val_acc_05": 0.8066, "val_person_prec_05": 0.86, "val_person_rec_05": 0.7325, "val_person_f1_05": 0.7911, "val_f1_opt_threshold": 0.402239, "val_acc_f1opt": 0.8087, "val_person_prec_f1opt": 0.8077, "val_person_rec_f1opt": 0.8104, "val_person_f1_f1opt": 0.809, "val_roc_auc": 0.88651, "val_pr_auc": 0.902123},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.482774, "val_ce_loss_raw": 0.428421, "val_acc_05": 0.8062, "val_person_prec_05": 0.8592, "val_person_rec_05": 0.7325, "val_person_f1_05": 0.7908, "val_f1_opt_threshold": 0.404526, "val_acc_f1opt": 0.8085, "val_person_prec_f1opt": 0.8084, "val_person_rec_f1opt": 0.8087, "val_person_f1_f1opt": 0.8085, "val_roc_auc": 0.886478, "val_pr_auc": 0.902112},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 62.52, "layer_2": 60.27, "layer_3": 72.62},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 2.338, "std_ms": 0.457, "p50_ms": 2.043, "p95_ms": 3.088}
+    },
+    "pilot_c2_mbconv_img160": {
+      "spec": {"desc": "5-stage MBConv-SE + DualPool + KAN [64,24,16,8,2] @ img_size=160 (zero extra params, stage1 aug + cosine)", "img_size": 160, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 115240, "trainable_params": 109568, "non_trainable_params": 5672, "cnn_params": 80672, "kan_params": 34568, "fp32_kib": 450.156, "fp32_kb": 460.96, "fp32_mib": 0.44, "fp32_mb": 0.461},
+      "gpu_avg_epoch_time_s": 34.6,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.470306, "val_ce_loss_raw": 0.408781, "val_acc_05": 0.8126, "val_person_prec_05": 0.8407, "val_person_rec_05": 0.7714, "val_person_f1_05": 0.8046, "val_f1_opt_threshold": 0.390459, "val_acc_f1opt": 0.8099, "val_person_prec_f1opt": 0.7905, "val_person_rec_f1opt": 0.8435, "val_person_f1_f1opt": 0.8161, "val_roc_auc": 0.895965, "val_pr_auc": 0.908284},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.471812, "val_ce_loss_raw": 0.411825, "val_acc_05": 0.8099, "val_person_prec_05": 0.8493, "val_person_rec_05": 0.7536, "val_person_f1_05": 0.7986, "val_f1_opt_threshold": 0.370433, "val_acc_f1opt": 0.8099, "val_person_prec_f1opt": 0.7896, "val_person_rec_f1opt": 0.8451, "val_person_f1_f1opt": 0.8164, "val_roc_auc": 0.895084, "val_pr_auc": 0.907437},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.470306, "val_ce_loss_raw": 0.408781, "val_acc_05": 0.8126, "val_person_prec_05": 0.8407, "val_person_rec_05": 0.7714, "val_person_f1_05": 0.8046, "val_f1_opt_threshold": 0.390459, "val_acc_f1opt": 0.8099, "val_person_prec_f1opt": 0.7905, "val_person_rec_f1opt": 0.8435, "val_person_f1_f1opt": 0.8161, "val_roc_auc": 0.895965, "val_pr_auc": 0.908284},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 59.21, "layer_2": 50.34, "layer_3": 64.47},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 160, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 2.465, "std_ms": 0.477, "p50_ms": 2.144, "p95_ms": 3.257}
+    },
+    "pilot_p1_fastpareto_c5_silu_32_16_2": {
+      "spec": {"desc": "Compact CPU-Pareto 5-stage Conv+DWS-SE (16->24->48->72->112) + DualPool + BN+SiLU + KAN [32,16,2]", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 41684, "trainable_params": 39948, "non_trainable_params": 1736, "cnn_params": 32332, "kan_params": 9352, "fp32_kib": 162.828, "fp32_kb": 166.736, "fp32_mib": 0.159, "fp32_mb": 0.167},
+      "gpu_avg_epoch_time_s": 14.84,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.519903, "val_ce_loss_raw": 0.475778, "val_acc_05": 0.7741, "val_person_prec_05": 0.8207, "val_person_rec_05": 0.7014, "val_person_f1_05": 0.7564, "val_f1_opt_threshold": 0.350244, "val_acc_f1opt": 0.7578, "val_person_prec_f1opt": 0.7229, "val_person_rec_f1opt": 0.836, "val_person_f1_f1opt": 0.7753, "val_roc_auc": 0.856509, "val_pr_auc": 0.869566},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.52403, "val_ce_loss_raw": 0.481348, "val_acc_05": 0.7737, "val_person_prec_05": 0.8411, "val_person_rec_05": 0.6749, "val_person_f1_05": 0.7489, "val_f1_opt_threshold": 0.357716, "val_acc_f1opt": 0.7642, "val_person_prec_f1opt": 0.7417, "val_person_rec_f1opt": 0.8108, "val_person_f1_f1opt": 0.7747, "val_roc_auc": 0.855611, "val_pr_auc": 0.869158},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.519903, "val_ce_loss_raw": 0.475778, "val_acc_05": 0.7741, "val_person_prec_05": 0.8207, "val_person_rec_05": 0.7014, "val_person_f1_05": 0.7564, "val_f1_opt_threshold": 0.350244, "val_acc_f1opt": 0.7578, "val_person_prec_f1opt": 0.7229, "val_person_rec_f1opt": 0.836, "val_person_f1_f1opt": 0.7753, "val_roc_auc": 0.856509, "val_pr_auc": 0.869566},
+      "spline_in_grid_val": {"layer_0": 91.81, "layer_1": 84.19},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 0.753, "std_ms": 0.066, "p50_ms": 0.728, "p95_ms": 0.887}
+    },
+    "pilot_p2_fastpareto_c4_lntanh_48_16_2": {
+      "spec": {"desc": "Compact CPU-Pareto 4-stage Conv+DWS-SE (16->32->64->96) + DualPool + LN+Tanh + KAN [48,16,2]", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 42384, "trainable_params": 39944, "non_trainable_params": 2440, "cnn_params": 28744, "kan_params": 13640, "fp32_kib": 165.562, "fp32_kb": 169.536, "fp32_mib": 0.162, "fp32_mb": 0.17},
+      "gpu_avg_epoch_time_s": 14.65,
+      "best_overall": {"source": "raw", "epoch": 5, "val_ce_loss_ls01": 0.524567, "val_ce_loss_raw": 0.48107, "val_acc_05": 0.7745, "val_person_prec_05": 0.8181, "val_person_rec_05": 0.706, "val_person_f1_05": 0.7579, "val_f1_opt_threshold": 0.389338, "val_acc_f1opt": 0.7673, "val_person_prec_f1opt": 0.7513, "val_person_rec_f1opt": 0.7992, "val_person_f1_f1opt": 0.7745, "val_roc_auc": 0.851975, "val_pr_auc": 0.865411},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.524567, "val_ce_loss_raw": 0.48107, "val_acc_05": 0.7745, "val_person_prec_05": 0.8181, "val_person_rec_05": 0.706, "val_person_f1_05": 0.7579, "val_f1_opt_threshold": 0.389338, "val_acc_f1opt": 0.7673, "val_person_prec_f1opt": 0.7513, "val_person_rec_f1opt": 0.7992, "val_person_f1_f1opt": 0.7745, "val_roc_auc": 0.851975, "val_pr_auc": 0.865411},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.523155, "val_ce_loss_raw": 0.478415, "val_acc_05": 0.7727, "val_person_prec_05": 0.8056, "val_person_rec_05": 0.7188, "val_person_f1_05": 0.7597, "val_f1_opt_threshold": 0.410167, "val_acc_f1opt": 0.7725, "val_person_prec_f1opt": 0.7601, "val_person_rec_f1opt": 0.7963, "val_person_f1_f1opt": 0.7778, "val_roc_auc": 0.85233, "val_pr_auc": 0.865547},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 85.5},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 0.702, "std_ms": 0.086, "p50_ms": 0.671, "p95_ms": 0.932}
+    },
+    "pilot_p3_fastpareto_c5_silu_onecycle": {
+      "spec": {"desc": "Compact CPU-Pareto 5-stage Conv+DWS-SE + BN+SiLU + KAN [32,16,2] + VWW mild aug + OneCycleLR(3e-3)", "img_size": 128, "aug_regime": "vww_mild", "scheduler": "onecycle", "lr": 0.003, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 41684, "trainable_params": 39948, "non_trainable_params": 1736, "cnn_params": 32332, "kan_params": 9352, "fp32_kib": 162.828, "fp32_kb": 166.736, "fp32_mib": 0.159, "fp32_mb": 0.167},
+      "gpu_avg_epoch_time_s": 18.09,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.535285, "val_ce_loss_raw": 0.496143, "val_acc_05": 0.7629, "val_person_prec_05": 0.8077, "val_person_rec_05": 0.6903, "val_person_f1_05": 0.7444, "val_f1_opt_threshold": 0.355147, "val_acc_f1opt": 0.7416, "val_person_prec_f1opt": 0.7004, "val_person_rec_f1opt": 0.8443, "val_person_f1_f1opt": 0.7657, "val_roc_auc": 0.840635, "val_pr_auc": 0.856993},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.535253, "val_ce_loss_raw": 0.496125, "val_acc_05": 0.7625, "val_person_prec_05": 0.8069, "val_person_rec_05": 0.6903, "val_person_f1_05": 0.744, "val_f1_opt_threshold": 0.359288, "val_acc_f1opt": 0.7429, "val_person_prec_f1opt": 0.7034, "val_person_rec_f1opt": 0.8398, "val_person_f1_f1opt": 0.7656, "val_roc_auc": 0.84066, "val_pr_auc": 0.857035},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.535285, "val_ce_loss_raw": 0.496143, "val_acc_05": 0.7629, "val_person_prec_05": 0.8077, "val_person_rec_05": 0.6903, "val_person_f1_05": 0.7444, "val_f1_opt_threshold": 0.355147, "val_acc_f1opt": 0.7416, "val_person_prec_f1opt": 0.7004, "val_person_rec_f1opt": 0.8443, "val_person_f1_f1opt": 0.7657, "val_roc_auc": 0.840635, "val_pr_auc": 0.856993},
+      "spline_in_grid_val": {"layer_0": 94.48, "layer_1": 88.3},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 0.781, "std_ms": 0.091, "p50_ms": 0.742, "p95_ms": 1.011}
+    },
+    "pilot_p4_fastres_se_32_12_2": {
+      "spec": {"desc": "FastRes-SE (16->24[Res]->36[Res]->56+SE) + DualPool(112) + BN+Tanh + KAN [32,12,2]", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 76406, "trainable_params": 75006, "non_trainable_params": 1400, "cnn_params": 69294, "kan_params": 7112, "fp32_kib": 298.461, "fp32_kb": 305.624, "fp32_mib": 0.291, "fp32_mb": 0.306},
+      "gpu_avg_epoch_time_s": 15.34,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.481589, "val_ce_loss_raw": 0.425376, "val_acc_05": 0.807, "val_person_prec_05": 0.8438, "val_person_rec_05": 0.7536, "val_person_f1_05": 0.7962, "val_f1_opt_threshold": 0.39521, "val_acc_f1opt": 0.7971, "val_person_prec_f1opt": 0.781, "val_person_rec_f1opt": 0.8257, "val_person_f1_f1opt": 0.8027, "val_roc_auc": 0.88634, "val_pr_auc": 0.901536},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.483002, "val_ce_loss_raw": 0.427599, "val_acc_05": 0.806, "val_person_prec_05": 0.8412, "val_person_rec_05": 0.7545, "val_person_f1_05": 0.7955, "val_f1_opt_threshold": 0.416899, "val_acc_f1opt": 0.7979, "val_person_prec_f1opt": 0.7893, "val_person_rec_f1opt": 0.8128, "val_person_f1_f1opt": 0.8009, "val_roc_auc": 0.885212, "val_pr_auc": 0.900375},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.481589, "val_ce_loss_raw": 0.425376, "val_acc_05": 0.807, "val_person_prec_05": 0.8438, "val_person_rec_05": 0.7536, "val_person_f1_05": 0.7962, "val_f1_opt_threshold": 0.39521, "val_acc_f1opt": 0.7971, "val_person_prec_f1opt": 0.781, "val_person_rec_f1opt": 0.8257, "val_person_f1_f1opt": 0.8027, "val_roc_auc": 0.88634, "val_pr_auc": 0.901536},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 75.23},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 0.862, "std_ms": 0.062, "p50_ms": 0.838, "p95_ms": 0.976, "cnn_mean_ms": 0.547, "cnn_p50_ms": 0.528, "kan_mean_ms": 0.262, "kan_p50_ms": 0.252}
+    },
+    "pilot_p5_fastres_se_48_16_2": {
+      "spec": {"desc": "FastRes-SE (16->32[Res]->48[Res]->80+SE) + DualPool(160) + BN+Tanh + KAN [48,16,2]", "img_size": 128, "aug_regime": "stage1", "scheduler": "cosine", "lr": 0.002, "wd": 1e-05, "mixup_cutmix": false},
+      "params": {"total_params": 138716, "trainable_params": 136276, "non_trainable_params": 2440, "cnn_params": 125076, "kan_params": 13640, "fp32_kib": 541.859, "fp32_kb": 554.864, "fp32_mib": 0.529, "fp32_mb": 0.555},
+      "gpu_avg_epoch_time_s": 15.31,
+      "best_overall": {"source": "ema", "epoch": 5, "val_ce_loss_ls01": 0.477456, "val_ce_loss_raw": 0.419017, "val_acc_05": 0.8106, "val_person_prec_05": 0.8388, "val_person_rec_05": 0.7689, "val_person_f1_05": 0.8023, "val_f1_opt_threshold": 0.393111, "val_acc_f1opt": 0.7998, "val_person_prec_f1opt": 0.7755, "val_person_rec_f1opt": 0.8439, "val_person_f1_f1opt": 0.8082, "val_roc_auc": 0.888996, "val_pr_auc": 0.90491},
+      "epoch_5_raw": {"val_ce_loss_ls01": 0.479953, "val_ce_loss_raw": 0.422914, "val_acc_05": 0.8075, "val_person_prec_05": 0.8531, "val_person_rec_05": 0.7429, "val_person_f1_05": 0.7942, "val_f1_opt_threshold": 0.416485, "val_acc_f1opt": 0.8079, "val_person_prec_f1opt": 0.8084, "val_person_rec_f1opt": 0.807, "val_person_f1_f1opt": 0.8077, "val_roc_auc": 0.887431, "val_pr_auc": 0.903795},
+      "epoch_5_ema": {"val_ce_loss_ls01": 0.477456, "val_ce_loss_raw": 0.419017, "val_acc_05": 0.8106, "val_person_prec_05": 0.8388, "val_person_rec_05": 0.7689, "val_person_f1_05": 0.8023, "val_f1_opt_threshold": 0.393111, "val_acc_f1opt": 0.7998, "val_person_prec_f1opt": 0.7755, "val_person_rec_f1opt": 0.8439, "val_person_f1_f1opt": 0.8082, "val_roc_auc": 0.888996, "val_pr_auc": 0.90491},
+      "spline_in_grid_val": {"layer_0": 100.0, "layer_1": 78.5},
+      "cpu_latency_batch1": {"threads": 8, "img_size": 128, "batch_size": 1, "n_warmup": 30, "n_iters": 200, "mean_ms": 0.904, "std_ms": 0.087, "p50_ms": 0.869, "p95_ms": 1.099, "cnn_mean_ms": 0.57, "cnn_p50_ms": 0.553, "kan_mean_ms": 0.266, "kan_p50_ms": 0.257}
+    }
+  }
+}

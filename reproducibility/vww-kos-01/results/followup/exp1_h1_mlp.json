@@ -1,0 +1,160 @@
+{
+  "variant": "h1_mlp",
+  "name": "H1-MLP (FastRes-SE-Compact + MLP [32,203,2])",
+  "seed": 42,
+  "best_epoch": 36,
+  "train_time_sec": 1035.8422763347626,
+  "parameters": {
+    "total": 76401,
+    "trainable": 76401,
+    "non_trainable": 0,
+    "cnn": 69294,
+    "kan": 7107,
+    "mlp": 7107
+  },
+  "fp32_ram_bytes": 305604,
+  "deploy_disk_bytes": 327305,
+  "val_f1_opt_threshold": 0.4715503829615758,
+  "val": {
+    "at_0_5": {
+      "threshold": 0.5,
+      "accuracy": 0.8563146997929607,
+      "accuracy_pct": 85.63146997929607,
+      "person_precision": 0.8927430397078959,
+      "person_recall": 0.8099378881987578,
+      "person_f1": 0.8493269648284846,
+      "specificity": 0.9026915113871635,
+      "roc_auc": 0.9286063209152595,
+      "pr_auc": 0.9379587642300768,
+      "brier_score": 0.10578832239043005,
+      "confusion_matrix": [
+        [
+          2180,
+          235
+        ],
+        [
+          459,
+          1956
+        ]
+      ],
+      "near_grayscale_fpr": 0.22448979591836735,
+      "near_grayscale_fp": 11,
+      "near_grayscale_neg_count": 49
+    },
+    "at_t_star": {
+      "threshold": 0.4715503829615758,
+      "accuracy": 0.8573498964803312,
+      "accuracy_pct": 85.73498964803312,
+      "person_precision": 0.8845811051693404,
+      "person_recall": 0.8219461697722568,
+      "person_f1": 0.8521141875939042,
+      "specificity": 0.8927536231884058,
+      "roc_auc": 0.9286063209152595,
+      "pr_auc": 0.9379587642300768,
+      "brier_score": 0.10578832239043005,
+      "confusion_matrix": [
+        [
+          2156,
+          259
+        ],
+        [
+          430,
+          1985
+        ]
+      ],
+      "near_grayscale_fpr": 0.24489795918367346,
+      "near_grayscale_fp": 12,
+      "near_grayscale_neg_count": 49
+    }
+  },
+  "independent_test": {
+    "at_0_5": {
+      "threshold": 0.5,
+      "accuracy": 0.852,
+      "accuracy_pct": 85.2,
+      "person_precision": 0.883442265795207,
+      "person_recall": 0.811,
+      "person_f1": 0.8456725755995829,
+      "specificity": 0.893,
+      "roc_auc": 0.9276595000000001,
+      "pr_auc": 0.9392713955415819,
+      "brier_score": 0.10536902886170221,
+      "confusion_matrix": [
+        [
+          1786,
+          214
+        ],
+        [
+          378,
+          1622
+        ]
+      ],
+      "near_grayscale_fpr": 0.2619047619047619,
+      "near_grayscale_fp": 11,
+      "near_grayscale_neg_count": 42
+    },
+    "at_t_star": {
+      "threshold": 0.4715503829615758,
+      "accuracy": 0.85325,
+      "accuracy_pct": 85.32499999999999,
+      "person_precision": 0.8744038155802861,
+      "person_recall": 0.825,
+      "person_f1": 0.8489837921276049,
+      "specificity": 0.8815,
+      "roc_auc": 0.9276595000000001,
+      "pr_auc": 0.9392713955415819,
+      "brier_score": 0.10536902886170221,
+      "confusion_matrix": [
+        [
+          1763,
+          237
+        ],
+        [
+          350,
+          1650
+        ]
+      ],
+      "near_grayscale_fpr": 0.2857142857142857,
+      "near_grayscale_fp": 12,
+      "near_grayscale_neg_count": 42
+    }
+  },
+  "cpu_latency_batch1": {
+    "mlp_1T": {
+      "threads": 1,
+      "batch_size": 1,
+      "mean_ms": 1.017710691972752,
+      "std_ms": 0.05805791313307997,
+      "median_ms": 0.9990580001613125,
+      "p95_ms": 1.1174904979270641,
+      "fps": 982.5975180250673
+    },
+    "mlp_8T": {
+      "threads": 8,
+      "batch_size": 1,
+      "mean_ms": 0.5678913899173494,
+      "std_ms": 0.05199761574253972,
+      "median_ms": 0.5484579996846151,
+      "p95_ms": 0.6804930004363996,
+      "fps": 1760.900090676739
+    },
+    "kan_ref_1T": {
+      "threads": 1,
+      "batch_size": 1,
+      "mean_ms": 1.3141270599953714,
+      "std_ms": 0.05306221608398352,
+      "median_ms": 1.2957185008417582,
+      "p95_ms": 1.4147435016639065,
+      "fps": 760.9614248438977
+    },
+    "kan_ref_8T": {
+      "threads": 8,
+      "batch_size": 1,
+      "mean_ms": 0.8611846700005117,
+      "std_ms": 0.06737929430875467,
+      "median_ms": 0.837313998999889,
+      "p95_ms": 0.9804644516407277,
+      "fps": 1161.1911298878622
+    }
+  }
+}
