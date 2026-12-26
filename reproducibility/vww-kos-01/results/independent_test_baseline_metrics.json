@@ -1,0 +1,224 @@
+{
+  "metadata": {
+    "checkpoint_path": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/kan_64_32-24-16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05/models/kan_person_detector_best.pt",
+    "epoch": 35,
+    "used_ema": true,
+    "device": "cuda",
+    "val_dir": "/home/dev/projects/StudyProjects/kan-image-iot/data/processed/vww_subset/val",
+    "independent_test_dir": "/home/dev/projects/StudyProjects/kan-image-iot/data/raw/coco-pilot/images",
+    "frozen_val_f1_optimal_threshold": 0.3785482347011566,
+    "val_exact_match_verified": true
+  },
+  "val": {
+    "threshold_0_5": {
+      "threshold": 0.5,
+      "total_samples": 4830,
+      "accuracy": 0.8165631469979296,
+      "accuracy_pct": 81.65631469979296,
+      "person": {
+        "precision": 0.8712967459932006,
+        "recall": 0.7428571428571429,
+        "f1": 0.8019669199821189,
+        "support": 2415
+      },
+      "no_person": {
+        "precision": 0.7758931793576326,
+        "recall": 0.8902691511387164,
+        "f1": 0.829155418434246,
+        "support": 2415
+      },
+      "macro_f1": 0.8155611692081824,
+      "specificity": 0.8902691511387164,
+      "roc_auc": 0.8967754159004497,
+      "pr_auc": 0.9096355811520319,
+      "confusion_matrix": [
+        [
+          2150,
+          265
+        ],
+        [
+          621,
+          1794
+        ]
+      ],
+      "tn": 2150,
+      "fp": 265,
+      "fn": 621,
+      "tp": 1794,
+      "wilson_ci_95": {
+        "accuracy": {
+          "estimate": 0.8165631469979296,
+          "ci_low": 0.8053982889901576,
+          "ci_high": 0.8272248588832227,
+          "k": 3944,
+          "n": 4830
+        },
+        "person_recall": {
+          "estimate": 0.7428571428571429,
+          "ci_low": 0.7250497438690761,
+          "ci_high": 0.7598931595702821,
+          "k": 1794,
+          "n": 2415
+        }
+      }
+    },
+    "threshold_val_f1_opt": {
+      "threshold": 0.3785482347011566,
+      "total_samples": 4830,
+      "accuracy": 0.8111801242236025,
+      "accuracy_pct": 81.11801242236025,
+      "person": {
+        "precision": 0.7966837741808133,
+        "recall": 0.8356107660455486,
+        "f1": 0.8156831042845594,
+        "support": 2415
+      },
+      "no_person": {
+        "precision": 0.827165868524162,
+        "recall": 0.7867494824016563,
+        "f1": 0.8064516129032258,
+        "support": 2415
+      },
+      "macro_f1": 0.8110673585938926,
+      "specificity": 0.7867494824016563,
+      "roc_auc": 0.8967754159004497,
+      "pr_auc": 0.9096355811520319,
+      "confusion_matrix": [
+        [
+          1900,
+          515
+        ],
+        [
+          397,
+          2018
+        ]
+      ],
+      "tn": 1900,
+      "fp": 515,
+      "fn": 397,
+      "tp": 2018,
+      "wilson_ci_95": {
+        "accuracy": {
+          "estimate": 0.8111801242236025,
+          "ci_low": 0.7998972922202955,
+          "ci_high": 0.821968365891994,
+          "k": 3918,
+          "n": 4830
+        },
+        "person_recall": {
+          "estimate": 0.8356107660455486,
+          "ci_low": 0.8202980671864027,
+          "ci_high": 0.8498574711556256,
+          "k": 2018,
+          "n": 2415
+        }
+      }
+    }
+  },
+  "independent_test": {
+    "threshold_0_5": {
+      "threshold": 0.5,
+      "total_samples": 4000,
+      "accuracy": 0.813,
+      "accuracy_pct": 81.3,
+      "person": {
+        "precision": 0.8597701149425288,
+        "recall": 0.748,
+        "f1": 0.8,
+        "support": 2000
+      },
+      "no_person": {
+        "precision": 0.7769911504424779,
+        "recall": 0.878,
+        "f1": 0.8244131455399061,
+        "support": 2000
+      },
+      "macro_f1": 0.812206572769953,
+      "specificity": 0.878,
+      "roc_auc": 0.897609,
+      "pr_auc": 0.9111089286335683,
+      "confusion_matrix": [
+        [
+          1756,
+          244
+        ],
+        [
+          504,
+          1496
+        ]
+      ],
+      "tn": 1756,
+      "fp": 244,
+      "fn": 504,
+      "tp": 1496,
+      "wilson_ci_95": {
+        "accuracy": {
+          "estimate": 0.813,
+          "ci_low": 0.8006184978559303,
+          "ci_high": 0.8247808906447165,
+          "k": 3252,
+          "n": 4000
+        },
+        "person_recall": {
+          "estimate": 0.748,
+          "ci_low": 0.728509268546739,
+          "ci_high": 0.7665398760017595,
+          "k": 1496,
+          "n": 2000
+        }
+      }
+    },
+    "threshold_val_f1_opt": {
+      "threshold": 0.3785482347011566,
+      "total_samples": 4000,
+      "accuracy": 0.80925,
+      "accuracy_pct": 80.925,
+      "person": {
+        "precision": 0.7946641257741782,
+        "recall": 0.834,
+        "f1": 0.8138570383020249,
+        "support": 2000
+      },
+      "no_person": {
+        "precision": 0.8253550762756444,
+        "recall": 0.7845,
+        "f1": 0.8044091258651628,
+        "support": 2000
+      },
+      "macro_f1": 0.8091330820835938,
+      "specificity": 0.7845,
+      "roc_auc": 0.897609,
+      "pr_auc": 0.9111089286335683,
+      "confusion_matrix": [
+        [
+          1569,
+          431
+        ],
+        [
+          332,
+          1668
+        ]
+      ],
+      "tn": 1569,
+      "fp": 431,
+      "fn": 332,
+      "tp": 1668,
+      "wilson_ci_95": {
+        "accuracy": {
+          "estimate": 0.80925,
+          "ci_low": 0.7967798801812696,
+          "ci_high": 0.8211267041440502,
+          "k": 3237,
+          "n": 4000
+        },
+        "person_recall": {
+          "estimate": 0.834,
+          "ci_low": 0.8170559130927837,
+          "ci_high": 0.8496634993233392,
+          "k": 1668,
+          "n": 2000
+        }
+      }
+    }
+  }
+}

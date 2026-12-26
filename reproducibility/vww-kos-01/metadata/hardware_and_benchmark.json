@@ -1,0 +1,75 @@
+{
+  "hardware": {
+    "cpu_model": "AMD Ryzen 7 7700 8-Core Processor",
+    "cpu_physical_cores": 8,
+    "cpu_logical_threads": 16,
+    "architecture": "x86_64",
+    "gpu_model": "NVIDIA GeForce RTX 3090",
+    "gpu_vram_gb": 24,
+    "os": "Linux 6.14.0-37-generic (Ubuntu 24.04.1 LTS x86_64)"
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.14.0+cu130",
+    "torchvision": "0.29.2+cu132",
+    "cuda_runtime": "13.0",
+    "cudnn_version": 92400,
+    "pykan": "0.2.8",
+    "PyYAML": "6.0.5",
+    "pillow": "13.0.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.10.0",
+    "matplotlib": "3.11.2",
+    "torch_backends_cudnn_allow_tf32_default": true,
+    "torch_backends_cuda_matmul_allow_tf32_default": false
+  },
+  "benchmark_protocols": {
+    "stage3_final_eval": {
+      "script": "scripts/snapshots/evaluate_independent_test.py",
+      "results_file": "results/independent_test_stage3_metrics.json",
+      "scope": "model-only forward pass on synthetic torch.randn tensors",
+      "batch_sizes": [1, 64],
+      "cpu_threads": [1, 8],
+      "warmup_and_iters": {
+        "batch_size_1": {"warmup": 50, "iters": 500},
+        "cpu_batch_size_64": {"warmup": 20, "iters": 100},
+        "gpu_batch_size_64": {"warmup": 30, "iters": 200}
+      }
+    },
+    "exp1_cnn_vs_mlp_paired_cpu": {
+      "script": "scripts/snapshots/exp1_cnn_mlp.py",
+      "results_files": ["results/followup/exp1_h1_mlp.json", "results/followup/exp1_h3_mlp.json"],
+      "scope": "model-only forward pass on synthetic torch.randn tensors",
+      "batch_sizes": [1],
+      "cpu_threads": [1, 8],
+      "warmup": 50,
+      "iters": 500
+    },
+    "exp3_h1_edge_deploy": {
+      "script": "scripts/snapshots/exp3_edge_deploy.py",
+      "results_file": "results/followup/exp3_h1_edge_deploy.json",
+      "int8_calibration": "1,024 balanced images from data/processed/vww_subset/train (512 per class, seed=42); backends x86 & qnnpack",
+      "model_only_latency": {
+        "variants": ["fp32", "dyn_int8", "static_int8_x86", "static_int8_qnnpack"],
+        "batch_sizes": [1],
+        "cpu_threads": [1, 8],
+        "warmup": 50,
+        "iters": 500
+      },
+      "e2e_jpeg_to_decision_latency": {
+        "variants": ["prepared_128_disk", "prepared_128_mem", "raw_coco_disk", "raw_coco_mem"],
+        "stages_measured": ["jpeg_decode (PIL)", "resize_128_tensor_norm", "h1_forward_softmax"],
+        "batch_sizes": [1],
+        "cpu_threads": [1, 8],
+        "warmup": 50,
+        "iters": 500,
+        "sample_frames": 500,
+        "raw_coco_sample_mean_wh_first50": [539.84, 498.98],
+        "raw_coco_sample_mean_wh_all_500": [561.978, 490.544],
+        "raw_coco_sample_mean_wh_note": "exp3_edge_deploy.py logs raw_coco_sample_mean_wh=[539.84, 498.98] from raw_jpg_paths[:50], while all 500 sampled frames in raw_jpg_paths average 561.978 x 490.544."
+      },
+      "lut_kan_scope_note": "IVANO-04 uint8/FP16 LUT-KAN ([16,16] and [8,8]) was evaluated in NumPy for classification metrics, logit MAE, and persistent memory bytes (B_i formula); compiled C/MCU runtime latency was not benchmarked in this study."
+    }
+  }
+}

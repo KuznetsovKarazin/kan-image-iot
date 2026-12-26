@@ -1,0 +1,17 @@
+KAN Image Classifier Architecture
+==================================================
+
+Preprocessor type: mbconv_se
+Image size: 128x128
+Feature dimension: 64
+KAN hidden dimensions: [16]
+KAN grid points: 5
+KAN spline degree: 3
+Dropout rate: 0.05
+Activation L1: 1e-05
+
+Total parameters: 98,600
+Trainable parameters: 95,456
+Model size: 0.38 MB
+CNN parameters: 80,672 (81.8% of total)
+KAN parameters: 17,928 (18.2% of total)

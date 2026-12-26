@@ -1,0 +1,10 @@
+--- a/src/models/kan_model.py
++++ b/src/models/kan_model.py
+@@ -117,6 +117,7 @@
+         super(RegularizedKAN, self).__init__()
+         
+         self.kan = KAN(width=width, grid=grid, k=degree, seed=seed)
++        self.kan.speed()
+         self.dropout_rate = dropout_rate
+         self.use_batchnorm = use_batchnorm
+         self.activation_l1 = activation_l1

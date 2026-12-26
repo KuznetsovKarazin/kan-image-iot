@@ -1,0 +1,613 @@
+{
+  "split": "val",
+  "val_dir": "/home/dev/projects/StudyProjects/kan-image-iot/data/processed/vww_subset/val",
+  "num_val_images": 4830,
+  "class_to_idx": {
+    "no_person": 0,
+    "person": 1
+  },
+  "num_pos_person": 2415,
+  "num_neg_no_person": 2415,
+  "near_grayscale_rule": "(max(R,G,B) - min(R,G,B)).max() < 0.04 on [0,1] RGB image",
+  "num_near_grayscale": 145,
+  "num_near_grayscale_neg": 49,
+  "num_near_grayscale_pos": 96,
+  "device_eval": "cuda",
+  "torch_version": "2.14.0+cu130",
+  "models": {
+    "Baseline": {
+      "name": "Baseline",
+      "checkpoint_path": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/kan_64_32-24-16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05/models/kan_person_detector_best.pt",
+      "best_epoch": 35,
+      "checkpoint_val_acc": 81.65631469979296,
+      "train_time_50ep_sec": 1171.84,
+      "parameters": {
+        "total": 97616,
+        "trainable": 89224,
+        "non_trainable": 8392,
+        "cnn": 43976,
+        "kan": 53640
+      },
+      "size_fp32": {
+        "bytes": 390464,
+        "raw_param_bytes": 390464,
+        "kB": 390.464,
+        "KiB": 381.3125,
+        "MiB": 0.372375
+      },
+      "roc_auc": 0.8967754159004497,
+      "pr_auc": 0.9096355701024201,
+      "val_f1_opt_threshold": 0.37854824474941146,
+      "metrics_at_0_5": {
+        "threshold": 0.5,
+        "accuracy": 0.8165631469979296,
+        "person_precision": 0.8712967459932006,
+        "person_recall": 0.7428571428571429,
+        "person_f1": 0.8019669199821189,
+        "no_person_recall": 0.8902691511387164,
+        "confusion_matrix": [
+          [
+            2150,
+            265
+          ],
+          [
+            621,
+            1794
+          ]
+        ],
+        "near_grayscale_fpr": 0.3673469387755102,
+        "near_grayscale_fp": 18,
+        "near_grayscale_neg_count": 49,
+        "roc_auc": 0.8967754159004497,
+        "pr_auc": 0.9096355701024201
+      },
+      "metrics_at_val_f1_opt": {
+        "threshold": 0.37854824474941146,
+        "accuracy": 0.8111801242236025,
+        "person_precision": 0.7966837741808133,
+        "person_recall": 0.8356107660455486,
+        "person_f1": 0.8156831042845594,
+        "no_person_recall": 0.7867494824016563,
+        "confusion_matrix": [
+          [
+            1900,
+            515
+          ],
+          [
+            397,
+            2018
+          ]
+        ],
+        "near_grayscale_fpr": 0.5510204081632653,
+        "near_grayscale_fp": 27,
+        "near_grayscale_neg_count": 49,
+        "roc_auc": 0.8967754159004497,
+        "pr_auc": 0.9096355701024201
+      },
+      "kan_spline_in_grid_val": {
+        "layer_0": {
+          "in_dim": 64,
+          "out_dim": 32,
+          "grid_num": 5,
+          "degree_k": 3,
+          "active_interior_range": [
+            -1.0,
+            1.0
+          ],
+          "pct_in_neg1_pos1": 94.940799689441,
+          "pct_outside_neg1_pos1": 5.059200310559006,
+          "pct_lt_neg1": 0.0,
+          "pct_gt_pos1": 5.059200310559006,
+          "pct_eq_0": 61.732336956521735,
+          "min": 0.0,
+          "mean": 0.2050579779313896,
+          "std": 0.38755314299676175,
+          "max": 6.192179203033447
+        },
+        "layer_1": {
+          "in_dim": 32,
+          "out_dim": 24,
+          "grid_num": 5,
+          "degree_k": 3,
+          "active_interior_range": [
+            -1.0,
+            1.0
+          ],
+          "pct_in_neg1_pos1": 43.12047101449276,
+          "pct_outside_neg1_pos1": 56.87952898550724,
+          "pct_lt_neg1": 48.37085921325052,
+          "pct_gt_pos1": 8.508669772256729,
+          "pct_eq_0": 0.0,
+          "min": -24.456912994384766,
+          "mean": -1.7253843706097323,
+          "std": 3.1747466076788795,
+          "max": 10.119214057922363
+        },
+        "layer_2": {
+          "in_dim": 24,
+          "out_dim": 16,
+          "grid_num": 5,
+          "degree_k": 3,
+          "active_interior_range": [
+            -1.0,
+            1.0
+          ],
+          "pct_in_neg1_pos1": 74.16235334713596,
+          "pct_outside_neg1_pos1": 25.837646652864045,
+          "pct_lt_neg1": 18.923395445134574,
+          "pct_gt_pos1": 6.914251207729468,
+          "pct_eq_0": 0.0,
+          "min": -15.052289009094238,
+          "mean": -0.36066645566620953,
+          "std": 1.228985800757201,
+          "max": 8.368257522583008
+        },
+        "layer_3": {
+          "in_dim": 16,
+          "out_dim": 2,
+          "grid_num": 5,
+          "degree_k": 3,
+          "active_interior_range": [
+            -1.0,
+            1.0
+          ],
+          "pct_in_neg1_pos1": 81.79089026915113,
+          "pct_outside_neg1_pos1": 18.20910973084886,
+          "pct_lt_neg1": 12.378364389233955,
+          "pct_gt_pos1": 5.830745341614907,
+          "pct_eq_0": 0.0,
+          "min": -5.446037292480469,
+          "mean": -0.09633111453958108,
+          "std": 0.8850416444144298,
+          "max": 6.343868732452393
+        }
+      },
+      "kan_reconstruction_max_abs_diff": 0.0,
+      "cpu_latency_batch1": {
+        "threads_1": {
+          "threads": 1,
+          "warmup": 50,
+          "iters": 500,
+          "mean_ms": 2.3679570319363847,
+          "std_ms": 0.12929182566134673,
+          "median_ms": 2.3229710022860672,
+          "p95_ms": 2.6366715010226462,
+          "p99_ms": 2.9352215875405814,
+          "min_ms": 2.2890010004630312,
+          "max_ms": 3.2751730032032356,
+          "fps": 422.3049601462807
+        },
+        "threads_8": {
+          "threads": 8,
+          "warmup": 50,
+          "iters": 500,
+          "mean_ms": 1.051043301995378,
+          "std_ms": 0.08062183312422752,
+          "median_ms": 1.0212810011580586,
+          "p95_ms": 1.195546950839343,
+          "p99_ms": 1.4150684027117677,
+          "min_ms": 0.9869619971141219,
+          "max_ms": 1.4837880007689819,
+          "fps": 951.4355860519984
+        }
+      }
+    },
+    "H1": {
+      "name": "H1",
+      "checkpoint_path": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/kan_32_12_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_fastres_se/models/kan_person_detector_best.pt",
+      "best_epoch": 40,
+      "checkpoint_val_acc": 85.54865424430642,
+      "train_time_50ep_sec": 841.93,
+      "parameters": {
+        "total": 76406,
+        "trainable": 75006,
+        "non_trainable": 1400,
+        "cnn": 69294,
+        "kan": 7112
+      },
+      "size_fp32": {
+        "bytes": 305624,
+        "raw_param_bytes": 305624,
+        "kB": 305.624,
+        "KiB": 298.4609,
+        "MiB": 0.291466
+      },
+      "roc_auc": 0.9282328785326355,
+      "pr_auc": 0.9393868882950742,
+      "val_f1_opt_threshold": 0.4654363922909534,
+      "metrics_at_0_5": {
+        "threshold": 0.5,
+        "accuracy": 0.8556935817805383,
+        "person_precision": 0.8827985739750446,
+        "person_recall": 0.8202898550724638,
+        "person_f1": 0.8503970809186521,
+        "no_person_recall": 0.8910973084886128,
+        "confusion_matrix": [
+          [
+            2152,
+            263
+          ],
+          [
+            434,
+            1981
+          ]
+        ],
+        "near_grayscale_fpr": 0.3673469387755102,
+        "near_grayscale_fp": 18,
+        "near_grayscale_neg_count": 49,
+        "roc_auc": 0.9282328785326355,
+        "pr_auc": 0.9393868882950742
+      },
+      "metrics_at_val_f1_opt": {
+        "threshold": 0.4654363922909534,
+        "accuracy": 0.856935817805383,
+        "person_precision": 0.8738074588031223,
+        "person_recall": 0.8343685300207039,
+        "person_f1": 0.853632704935395,
+        "no_person_recall": 0.8795031055900621,
+        "confusion_matrix": [
+          [
+            2124,
+            291
+          ],
+          [
+            400,
+            2015
+          ]
+        ],
+        "near_grayscale_fpr": 0.40816326530612246,
+        "near_grayscale_fp": 20,
+        "near_grayscale_neg_count": 49,
+        "roc_auc": 0.9282328785326355,
+        "pr_auc": 0.9393868882950742
+      },
+      "kan_spline_in_grid_val": {
+        "layer_0": {
+          "in_dim": 32,
+          "out_dim": 12,
+          "grid_num": 5,
+          "degree_k": 3,
+          "active_interior_range": [
+            -1.0,
+            1.0
+          ],
+          "pct_in_neg1_pos1": 100.0,
+          "pct_outside_neg1_pos1": 0.0,
+          "pct_lt_neg1": 0.0,
+          "pct_gt_pos1": 0.0,
+          "pct_eq_0": 0.0,
+          "min": -0.9999310374259949,
+          "mean": -0.06660123276526458,
+          "std": 0.6514994177392706,
+          "max": 0.9999996423721313
+        },
+        "layer_1": {
+          "in_dim": 12,
+          "out_dim": 2,
+          "grid_num": 5,
+          "degree_k": 3,
+          "active_interior_range": [
+            -1.0,
+            1.0
+          ],
+          "pct_in_neg1_pos1": 68.73188405797102,
+          "pct_outside_neg1_pos1": 31.268115942028984,
+          "pct_lt_neg1": 18.222912353347137,
+          "pct_gt_pos1": 13.04520358868185,
+          "pct_eq_0": 0.0,
+          "min": -3.618265151977539,
+          "mean": -0.06875378985150934,
+          "std": 1.1665509286485138,
+          "max": 4.203013896942139
+        }
+      },
+      "kan_reconstruction_max_abs_diff": 0.0,
+      "cpu_latency_batch1": {
+        "threads_1": {
+          "threads": 1,
+          "warmup": 50,
+          "iters": 500,
+          "mean_ms": 1.3179459618695546,
+          "std_ms": 0.05134224110940787,
+          "median_ms": 1.296049500524532,
+          "p95_ms": 1.4233190486265812,
+          "p99_ms": 1.4727301047969377,
+          "min_ms": 1.2742489998345263,
+          "max_ms": 1.6714560042601079,
+          "fps": 758.7564505159706
+        },
+        "threads_8": {
+          "threads": 8,
+          "warmup": 50,
+          "iters": 500,
+          "mean_ms": 0.8692542340722866,
+          "std_ms": 0.07521530009067647,
+          "median_ms": 0.8359235034731682,
+          "p95_ms": 1.0491025001101655,
+          "p99_ms": 1.1331430983409518,
+          "min_ms": 0.8111930001177825,
+          "max_ms": 1.2152299968875013,
+          "fps": 1150.411422576793
+        }
+      }
+    },
+    "H2": {
+      "name": "H2",
+      "checkpoint_path": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/kan_48_16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_fastres_se_wcos5/models/kan_person_detector_best.pt",
+      "best_epoch": 47,
+      "checkpoint_val_acc": 87.4120082815735,
+      "train_time_50ep_sec": 904.95,
+      "parameters": {
+        "total": 138716,
+        "trainable": 136276,
+        "non_trainable": 2440,
+        "cnn": 125076,
+        "kan": 13640
+      },
+      "size_fp32": {
+        "bytes": 554864,
+        "raw_param_bytes": 554864,
+        "kB": 554.864,
+        "KiB": 541.8594,
+        "MiB": 0.52916
+      },
+      "roc_auc": 0.9435645915581103,
+      "pr_auc": 0.9531825476057426,
+      "val_f1_opt_threshold": 0.4424452742266849,
+      "metrics_at_0_5": {
+        "threshold": 0.5,
+        "accuracy": 0.874120082815735,
+        "person_precision": 0.8906182447038478,
+        "person_recall": 0.8530020703933747,
+        "person_f1": 0.871404399323181,
+        "no_person_recall": 0.8952380952380953,
+        "confusion_matrix": [
+          [
+            2162,
+            253
+          ],
+          [
+            355,
+            2060
+          ]
+        ],
+        "near_grayscale_fpr": 0.16326530612244897,
+        "near_grayscale_fp": 8,
+        "near_grayscale_neg_count": 49,
+        "roc_auc": 0.9435645915581103,
+        "pr_auc": 0.9531825476057426
+      },
+      "metrics_at_val_f1_opt": {
+        "threshold": 0.4424452742266849,
+        "accuracy": 0.8734989648033127,
+        "person_precision": 0.8742738589211618,
+        "person_recall": 0.8724637681159421,
+        "person_f1": 0.8733678756476684,
+        "no_person_recall": 0.8745341614906832,
+        "confusion_matrix": [
+          [
+            2112,
+            303
+          ],
+          [
+            308,
+            2107
+          ]
+        ],
+        "near_grayscale_fpr": 0.16326530612244897,
+        "near_grayscale_fp": 8,
+        "near_grayscale_neg_count": 49,
+        "roc_auc": 0.9435645915581103,
+        "pr_auc": 0.9531825476057426
+      },
+      "kan_spline_in_grid_val": {
+        "layer_0": {
+          "in_dim": 48,
+          "out_dim": 16,
+          "grid_num": 5,
+          "degree_k": 3,
+          "active_interior_range": [
+            -1.0,
+            1.0
+          ],
+          "pct_in_neg1_pos1": 100.0,
+          "pct_outside_neg1_pos1": 0.0,
+          "pct_lt_neg1": 0.0,
+          "pct_gt_pos1": 0.0,
+          "pct_eq_0": 0.0,
+          "min": -0.9999425411224365,
+          "mean": -0.08842486670630462,
+          "std": 0.6101049125059795,
+          "max": 0.9999998807907104
+        },
+        "layer_1": {
+          "in_dim": 16,
+          "out_dim": 2,
+          "grid_num": 5,
+          "degree_k": 3,
+          "active_interior_range": [
+            -1.0,
+            1.0
+          ],
+          "pct_in_neg1_pos1": 74.28442028985506,
+          "pct_outside_neg1_pos1": 25.715579710144926,
+          "pct_lt_neg1": 15.253623188405797,
+          "pct_gt_pos1": 10.46195652173913,
+          "pct_eq_0": 0.0,
+          "min": -4.319106101989746,
+          "mean": -0.05455625472390442,
+          "std": 1.1434334619096869,
+          "max": 5.342584609985352
+        }
+      },
+      "kan_reconstruction_max_abs_diff": 0.0,
+      "cpu_latency_batch1": {
+        "threads_1": {
+          "threads": 1,
+          "warmup": 50,
+          "iters": 500,
+          "mean_ms": 1.4055991819186602,
+          "std_ms": 0.0810028091054443,
+          "median_ms": 1.378004002617672,
+          "p95_ms": 1.5506644987908642,
+          "p99_ms": 1.8006217008951353,
+          "min_ms": 1.3555889963754453,
+          "max_ms": 1.8703739988268353,
+          "fps": 711.4403685373434
+        },
+        "threads_8": {
+          "threads": 8,
+          "warmup": 50,
+          "iters": 500,
+          "mean_ms": 0.8712056540098274,
+          "std_ms": 0.07948649944053608,
+          "median_ms": 0.8450735003862064,
+          "p95_ms": 1.0669689982023556,
+          "p99_ms": 1.2419559033151018,
+          "min_ms": 0.8258230009232648,
+          "max_ms": 1.2852389991167001,
+          "fps": 1147.8346075893578
+        }
+      }
+    },
+    "H3": {
+      "name": "H3",
+      "checkpoint_path": "/home/dev/projects/StudyProjects/kan-image-iot/experiment_data/kan_64_16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_mbconv_se_wcos5/models/kan_person_detector_best.pt",
+      "best_epoch": 44,
+      "checkpoint_val_acc": 88.21946169772256,
+      "train_time_50ep_sec": 1336.6,
+      "parameters": {
+        "total": 98600,
+        "trainable": 95456,
+        "non_trainable": 3144,
+        "cnn": 80672,
+        "kan": 17928
+      },
+      "size_fp32": {
+        "bytes": 394400,
+        "raw_param_bytes": 394400,
+        "kB": 394.4,
+        "KiB": 385.1562,
+        "MiB": 0.376129
+      },
+      "roc_auc": 0.9465118372490774,
+      "pr_auc": 0.955816777394012,
+      "val_f1_opt_threshold": 0.4889632735837919,
+      "metrics_at_0_5": {
+        "threshold": 0.5,
+        "accuracy": 0.8821946169772257,
+        "person_precision": 0.9109528049866429,
+        "person_recall": 0.8472049689440994,
+        "person_f1": 0.8779231924479726,
+        "no_person_recall": 0.917184265010352,
+        "confusion_matrix": [
+          [
+            2215,
+            200
+          ],
+          [
+            369,
+            2046
+          ]
+        ],
+        "near_grayscale_fpr": 0.16326530612244897,
+        "near_grayscale_fp": 8,
+        "near_grayscale_neg_count": 49,
+        "roc_auc": 0.9465118372490774,
+        "pr_auc": 0.955816777394012
+      },
+      "metrics_at_val_f1_opt": {
+        "threshold": 0.4889632735837919,
+        "accuracy": 0.8817805383022774,
+        "person_precision": 0.907243816254417,
+        "person_recall": 0.8505175983436853,
+        "person_f1": 0.8779653772173541,
+        "no_person_recall": 0.9130434782608695,
+        "confusion_matrix": [
+          [
+            2205,
+            210
+          ],
+          [
+            361,
+            2054
+          ]
+        ],
+        "near_grayscale_fpr": 0.16326530612244897,
+        "near_grayscale_fp": 8,
+        "near_grayscale_neg_count": 49,
+        "roc_auc": 0.9465118372490774,
+        "pr_auc": 0.955816777394012
+      },
+      "kan_spline_in_grid_val": {
+        "layer_0": {
+          "in_dim": 64,
+          "out_dim": 16,
+          "grid_num": 5,
+          "degree_k": 3,
+          "active_interior_range": [
+            -1.0,
+            1.0
+          ],
+          "pct_in_neg1_pos1": 100.0,
+          "pct_outside_neg1_pos1": 0.0,
+          "pct_lt_neg1": 0.0,
+          "pct_gt_pos1": 0.0,
+          "pct_eq_0": 0.0,
+          "min": -0.9999974370002747,
+          "mean": -0.04635296081322151,
+          "std": 0.6465783512292708,
+          "max": 1.0
+        },
+        "layer_1": {
+          "in_dim": 16,
+          "out_dim": 2,
+          "grid_num": 5,
+          "degree_k": 3,
+          "active_interior_range": [
+            -1.0,
+            1.0
+          ],
+          "pct_in_neg1_pos1": 72.98524844720497,
+          "pct_outside_neg1_pos1": 27.01475155279503,
+          "pct_lt_neg1": 19.60274327122153,
+          "pct_gt_pos1": 7.412008281573498,
+          "pct_eq_0": 0.0,
+          "min": -14.646492958068848,
+          "mean": -0.9862218105671606,
+          "std": 3.3898178445997975,
+          "max": 7.054839611053467
+        }
+      },
+      "kan_reconstruction_max_abs_diff": 0.0,
+      "cpu_latency_batch1": {
+        "threads_1": {
+          "threads": 1,
+          "warmup": 50,
+          "iters": 500,
+          "mean_ms": 1.9568414438836044,
+          "std_ms": 0.1837171519201872,
+          "median_ms": 1.9137440031045116,
+          "p95_ms": 2.1215810476860493,
+          "p99_ms": 2.4952624873549203,
+          "min_ms": 1.8780039972625673,
+          "max_ms": 5.29419700615108,
+          "fps": 511.02760682305
+        },
+        "threads_8": {
+          "threads": 8,
+          "warmup": 50,
+          "iters": 500,
+          "mean_ms": 1.782184581956244,
+          "std_ms": 0.15123156492516562,
+          "median_ms": 1.7197109991684556,
+          "p95_ms": 2.160382500369451,
+          "p99_ms": 2.3598730932280887,
+          "min_ms": 1.6921260030358098,
+          "max_ms": 2.6993069986929186,
+          "fps": 561.1091073980303
+        }
+      }
+    }
+  }
+}

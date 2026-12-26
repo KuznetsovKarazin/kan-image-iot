@@ -1,0 +1,20 @@
+{
+  "ivano03_manifest_path": "reproducibility/ivano-03/results/coco-test-candidate.json",
+  "ivano03_manifest_sha256": "1ccb7b6d750ab2383a80e6c466bac50ed8084abb4fc7a5fe3f9a7ef95c0e4126",
+  "ivano03_count": 4000,
+  "disk_count": 4000,
+  "exact_filename_and_label_match": true,
+  "exact_coco_id_match": true,
+  "missing_from_disk": 0,
+  "extra_on_disk": 0,
+  "coco_val2014_named_images_in_candidate": 1245,
+  "coco_train2014_named_images_in_candidate": 2755,
+  "near_grayscale_total": 117,
+  "near_grayscale_no_person": 42,
+  "near_grayscale_person": 75,
+  "notes": [
+    "All 4,000 images in data/raw/coco-pilot/images match reproducibility/ivano-03/results/coco-test-candidate.json 1-to-1 by filename, label, and COCO ID.",
+    "coco-test-candidate.json samples from VWW instances_train.json, which includes COCO val2014-named images outside the VWW val/minival split; zero overlap with train/val/legacy_test is preserved.",
+    "Per training_logs/prepare_coco_test.txt, 3,999 images were fetched from images.cocodataset.org and 1 image (COCO_train2014_000000065516.jpg) used the S3 HTTPS mirror due to HTTP ConnectionResetError(104), then resized identically via prepare_coco_test.py."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "Baseline": {
+    "checkpoint": "experiment_data/kan_64_32-24-16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05/models/kan_person_detector_best.pt",
+    "train_time_sec": 1171.84
+  },
+  "H1": {
+    "checkpoint": "experiment_data/kan_32_12_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_fastres_se/models/kan_person_detector_best.pt",
+    "train_time_sec": 841.93
+  },
+  "H2": {
+    "checkpoint": "experiment_data/kan_48_16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_fastres_se_wcos5/models/kan_person_detector_best.pt",
+    "train_time_sec": 904.95
+  },
+  "H3": {
+    "checkpoint": "experiment_data/kan_64_16_grid5_deg3_img128_bs64_lr0.002_wd1e-05_do0.05_mbconv_se_wcos5/models/kan_person_detector_best.pt",
+    "train_time_sec": 1336.60
+  }
+}

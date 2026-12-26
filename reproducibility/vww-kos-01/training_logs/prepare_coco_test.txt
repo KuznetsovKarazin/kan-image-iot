@@ -1,0 +1,27 @@
+2026-12-22 19:26:24,301 [INFO] Processing 4000 images with 16 workers
+2026-12-22 19:27:53,928 [WARNING] COCO 384675 failed (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))). Retrying in 1 s
+2026-12-22 19:28:04,983 [WARNING] COCO 384335 failed (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))). Retrying in 1 s
+2026-12-22 19:28:30,412 [WARNING] COCO 65516 failed (("Connection broken: ConnectionResetError(104, 'Connection reset by peer')", ConnectionResetError(104, 'Connection reset by peer'))). Retrying in 1 s
+2026-12-22 19:28:36,347 [WARNING] COCO 65516 failed (("Connection broken: ConnectionResetError(104, 'Connection reset by peer')", ConnectionResetError(104, 'Connection reset by peer'))). Retrying in 2 s
+2026-12-22 19:28:42,668 [ERROR] COCO 65516: ("Connection broken: ConnectionResetError(104, 'Connection reset by peer')", ConnectionResetError(104, 'Connection reset by peer'))
+2026-12-22 19:29:40,632 [WARNING] COCO 238528 failed (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))). Retrying in 1 s
+2026-12-22 19:29:41,390 [WARNING] COCO 516365 failed (("Connection broken: ConnectionResetError(104, 'Connection reset by peer')", ConnectionResetError(104, 'Connection reset by peer'))). Retrying in 1 s
+2026-12-22 19:32:01,262 [INFO] Downloaded: 3999 | Reused: 0 | Failed: 1 | 623.02 MiB | 336.96 s | 11.87 downloads/s
+Download incomplete. Rerun with the same manifest and output directory.
+2026-12-22 19:32:05,343 [INFO] Processing 4000 images with 16 workers
+2026-12-22 19:32:05,951 [WARNING] COCO 65516 failed (("Connection broken: ConnectionResetError(104, 'Connection reset by peer')", ConnectionResetError(104, 'Connection reset by peer'))). Retrying in 1 s
+2026-12-22 19:32:07,505 [WARNING] COCO 65516 failed (("Connection broken: ConnectionResetError(104, 'Connection reset by peer')", ConnectionResetError(104, 'Connection reset by peer'))). Retrying in 2 s
+2026-12-22 19:32:10,076 [ERROR] COCO 65516: ("Connection broken: ConnectionResetError(104, 'Connection reset by peer')", ConnectionResetError(104, 'Connection reset by peer'))
+2026-12-22 19:32:10,077 [INFO] Downloaded: 0 | Reused: 3999 | Failed: 1 | 0.00 MiB | 4.73 s | 0.00 downloads/s
+Download incomplete. Rerun with the same manifest and output directory.
+2026-12-22 19:32:14,373 [INFO] Processing 4000 images with 1 workers
+2026-12-22 19:32:14,953 [WARNING] COCO 65516 failed (("Connection broken: ConnectionResetError(104, 'Connection reset by peer')", ConnectionResetError(104, 'Connection reset by peer'))). Retrying in 1 s
+2026-12-22 19:32:16,494 [WARNING] COCO 65516 failed (("Connection broken: ConnectionResetError(104, 'Connection reset by peer')", ConnectionResetError(104, 'Connection reset by peer'))). Retrying in 2 s
+2026-12-22 19:32:19,048 [ERROR] COCO 65516: ("Connection broken: ConnectionResetError(104, 'Connection reset by peer')", ConnectionResetError(104, 'Connection reset by peer'))
+2026-12-22 19:32:19,076 [INFO] Downloaded: 0 | Reused: 3999 | Failed: 1 | 0.00 MiB | 4.70 s | 0.00 downloads/s
+Download incomplete. Rerun with the same manifest and output directory.
+2026-12-22 19:32:44,973 [INFO] Processing 4000 images with 16 workers
+2026-12-22 19:32:45,041 [INFO] Downloaded: 0 | Reused: 4000 | Failed: 0 | 0.00 MiB | 0.07 s | 0.00 downloads/s
+2026-12-22 19:32:45,041 [INFO] Resizing images to 128 × 128
+2026-12-22 19:32:51,874 [INFO] person: 2000 prepared images
+2026-12-22 19:32:58,708 [INFO] no_person: 2000 prepared images

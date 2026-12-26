@@ -1,0 +1,17 @@
+KAN Image Classifier Architecture
+==================================================
+
+Preprocessor type: fastres_se
+Image size: 128x128
+Feature dimension: 48
+KAN hidden dimensions: [16]
+KAN grid points: 5
+KAN spline degree: 3
+Dropout rate: 0.05
+Activation L1: 1e-05
+
+Total parameters: 138,716
+Trainable parameters: 136,276
+Model size: 0.53 MB
+CNN parameters: 125,076 (90.2% of total)
+KAN parameters: 13,640 (9.8% of total)

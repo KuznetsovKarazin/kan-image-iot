@@ -1,0 +1,10 @@
+{
+  "training_time": 1171.8414499759674,
+  "best_accuracy": 81.65631469979296,
+  "final_learning_rate": 1e-06,
+  "total_epochs": 50,
+  "early_stopped": false,
+  "used_mixup": false,
+  "used_ema": true,
+  "used_amp": false
+}
