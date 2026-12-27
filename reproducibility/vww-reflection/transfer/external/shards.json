@@ -1,0 +1,22 @@
+{
+  "0": {
+    "path": "data/test-00000-of-00032.parquet",
+    "bytes": 495959991,
+    "sha256": "63376dcda8facf05a36562b01f099ba796591e547f73249c0bee26174d8526e9"
+  },
+  "8": {
+    "path": "data/test-00008-of-00032.parquet",
+    "bytes": 494156464,
+    "sha256": "5fba78a0f00a94ed61e15ef71515fd6be1252ab23b4eb44a74f29160f0d97446"
+  },
+  "16": {
+    "path": "data/test-00016-of-00032.parquet",
+    "bytes": 489870636,
+    "sha256": "472eda196ce6ee57b9ef9517e523d74e490de6437f737646647ed01046f4fb34"
+  },
+  "24": {
+    "path": "data/test-00024-of-00032.parquet",
+    "bytes": 496184183,
+    "sha256": "d14b7c217ecaf799c449f9bd202619d36b5565ac0ea9fc10a3ec49c0570d3432"
+  }
+}

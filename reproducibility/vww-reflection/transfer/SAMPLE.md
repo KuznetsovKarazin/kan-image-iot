@@ -1,0 +1,7 @@
+# External sample and overlap audit
+
+The [operating-point protocol](https://github.com/KuznetsovKarazin/kan-image-iot/commit/834499085d0883bef74471f75bde0d1061be64ce) fixes shards 0, 8, 16 and 24. They contain 6,971 distinct records including 3,460 positives. The external source uses its supplied binary person label, including its own rules for person depictions. The full four-shard cohort stays intact. The binary labels and basic membership checks were available when fixing this manifest.
+
+The source photo identifiers revealed 8 overlaps with the previous training set and four other overlaps with COCO images outside the study. For the prespecified additional sensitivity check, exclude the union of previously used Flickr photo IDs, candidate perceptual duplicates (64-bit horizontal difference hash, minimum Hamming distance at most four, both orientations) versus the 110,830 earlier records, and within-sample duplicates after the first eligible item in ASCII identifier order. Report the resulting denominator. Do not remove overlap with unused COCO photos solely on this basis. This heuristic does not guarantee scene independence. No image, label, model or candidate threshold is selected by external performance.
+
+The LF-encoded manifest has SHA-256 `049d6b93a6f0b5f9cc63274bfed522bced9d7bd912993219ca4a9fb41e6124ea`. It includes a digest per prepared RGB array. See [shard digests](external/shards.json).
