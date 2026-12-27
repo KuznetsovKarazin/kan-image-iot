@@ -1,0 +1,210 @@
+{
+  "conflicting_groups": 0,
+  "distinct_prepared_files_by_split": {
+    "holdout": 2000,
+    "ivano03": 4000,
+    "train": 99989,
+    "validation": 4830
+  },
+  "groups": [
+    {
+      "git_blob": "09d7ef6af6e4540343bb10ef1a2c7e64a1a64aad",
+      "records": [
+        {
+          "calibration": null,
+          "coco_id": 186275,
+          "label": 1,
+          "split": "train"
+        },
+        {
+          "calibration": null,
+          "coco_id": 297126,
+          "label": 1,
+          "split": "train"
+        }
+      ]
+    },
+    {
+      "git_blob": "16a6bb9f41d20c1ad9dc123565a232d7003c3f45",
+      "records": [
+        {
+          "calibration": null,
+          "coco_id": 216265,
+          "label": 1,
+          "split": "train"
+        },
+        {
+          "calibration": null,
+          "coco_id": 411274,
+          "label": 1,
+          "split": "train"
+        }
+      ]
+    },
+    {
+      "git_blob": "1ff169642cb2f100a089dfbe55f28a08a281ec87",
+      "records": [
+        {
+          "calibration": null,
+          "coco_id": 321238,
+          "label": 1,
+          "split": "train"
+        },
+        {
+          "calibration": null,
+          "coco_id": 89027,
+          "label": 1,
+          "split": "train"
+        }
+      ]
+    },
+    {
+      "git_blob": "240b023205d2f2fe9186c5bf2566bb9986097bb6",
+      "records": [
+        {
+          "calibration": null,
+          "coco_id": 137715,
+          "label": 1,
+          "split": "train"
+        },
+        {
+          "calibration": null,
+          "coco_id": 242807,
+          "label": 1,
+          "split": "train"
+        }
+      ]
+    },
+    {
+      "git_blob": "49e6581078a3f279ea12b83da6cf957bae779440",
+      "records": [
+        {
+          "calibration": null,
+          "coco_id": 438867,
+          "label": 1,
+          "split": "train"
+        },
+        {
+          "calibration": null,
+          "coco_id": 531721,
+          "label": 1,
+          "split": "train"
+        }
+      ]
+    },
+    {
+      "git_blob": "50aafa53488992868611691d7939224389b16382",
+      "records": [
+        {
+          "calibration": null,
+          "coco_id": 278029,
+          "label": 1,
+          "split": "train"
+        },
+        {
+          "calibration": null,
+          "coco_id": 407259,
+          "label": 1,
+          "split": "train"
+        }
+      ]
+    },
+    {
+      "git_blob": "5601e29771563fe43740541cbd8416905c47a490",
+      "records": [
+        {
+          "calibration": null,
+          "coco_id": 373251,
+          "label": 1,
+          "split": "train"
+        },
+        {
+          "calibration": null,
+          "coco_id": 410810,
+          "label": 1,
+          "split": "train"
+        }
+      ]
+    },
+    {
+      "git_blob": "68c5d821d777f4019e5fcdd2f53c1a9a44e40a2d",
+      "records": [
+        {
+          "calibration": null,
+          "coco_id": 388662,
+          "label": 1,
+          "split": "train"
+        },
+        {
+          "calibration": null,
+          "coco_id": 578492,
+          "label": 1,
+          "split": "train"
+        }
+      ]
+    },
+    {
+      "git_blob": "7c40843acefd6df9a1987d520e90344e708f407a",
+      "records": [
+        {
+          "calibration": null,
+          "coco_id": 58627,
+          "label": 1,
+          "split": "train"
+        },
+        {
+          "calibration": null,
+          "coco_id": 90169,
+          "label": 1,
+          "split": "train"
+        }
+      ]
+    },
+    {
+      "git_blob": "c1432de3280f0211696af71019ee247207b923ad",
+      "records": [
+        {
+          "calibration": null,
+          "coco_id": 19665,
+          "label": 0,
+          "split": "train"
+        },
+        {
+          "calibration": null,
+          "coco_id": 279522,
+          "label": 0,
+          "split": "train"
+        }
+      ]
+    },
+    {
+      "git_blob": "dd2869fcef75a6c44c19ad2b36fdcd8d407432e7",
+      "records": [
+        {
+          "calibration": null,
+          "coco_id": 927,
+          "label": 1,
+          "split": "train"
+        },
+        {
+          "calibration": null,
+          "coco_id": 341448,
+          "label": 1,
+          "split": "train"
+        }
+      ]
+    }
+  ],
+  "image_ids": 110830,
+  "repeated_group_members_in_A_or_B": 0,
+  "repeated_groups": 11,
+  "shared_prepared_files": {
+    "ivano03_holdout": 0,
+    "train_holdout": 0,
+    "train_ivano03": 0,
+    "train_validation": 0,
+    "validation_holdout": 0,
+    "validation_ivano03": 0
+  },
+  "unique_prepared_files": 110819
+}

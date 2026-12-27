@@ -1,0 +1,17 @@
+model,contrast,fixed,gained,lost,new_D,removed_D
+H3_KAN,B_minus_A,int8,97,122,177,188
+H3_KAN,B_minus_A,mixed,66,49,95,109
+H3_KAN,mixed_minus_int8,A,572,213,196,348
+H3_KAN,mixed_minus_int8,B,587,186,200,355
+H3_MLP,B_minus_A,int8,79,91,113,151
+H3_MLP,B_minus_A,mixed,72,77,109,128
+H3_MLP,mixed_minus_int8,A,55,49,90,96
+H3_MLP,mixed_minus_int8,B,58,45,90,77
+H3_KAN_s43,B_minus_A,int8,118,106,171,178
+H3_KAN_s43,B_minus_A,mixed,103,91,161,143
+H3_KAN_s43,mixed_minus_int8,A,61,60,92,121
+H3_KAN_s43,mixed_minus_int8,B,56,55,84,88
+H3_KAN_s44,B_minus_A,int8,85,111,158,143
+H3_KAN_s44,B_minus_A,mixed,96,96,153,131
+H3_KAN_s44,mixed_minus_int8,A,46,58,88,102
+H3_KAN_s44,mixed_minus_int8,B,67,53,96,103
