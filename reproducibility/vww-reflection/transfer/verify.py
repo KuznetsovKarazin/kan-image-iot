@@ -17,6 +17,7 @@ if __name__ == "__main__":
         ("retrospective/recount.py", "--check"),
         ("analysis.py", "--check"),
         ("external/check_predictions.py",),
+        ("resolution.py", "--check"),
         ("consistency/recount.py", "--check"),
         ("consistency/scalar_check.py",),
         ("latency.py",),
