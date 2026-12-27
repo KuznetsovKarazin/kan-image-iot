@@ -3,6 +3,8 @@
 **27 December 2026 · Reproducible CPU experiments**  
 [Reproduction guide](REPRODUCE.md) · [Decision identities and prior work](docs/analysis_note.md) · [Source audit](docs/technical_audit.md) · [Tables](outputs) · [Checksums](SHA256SUMS.txt)
 
+[Wake Vision transfer study](transfer/README.md) · 6,971 external images, matched training controls, per-format thresholds and latency traces.
+
 [Follow-up study](followup/README.md) · 2,000 new COCO images, six additional H3 fits, calibration sensitivity and independent recounts.
 
 How often does a binary person detector change its decision when the same image is reflected horizontally? When does the cost of a second view buy a correct decision? We measure both outcomes per image and examine how post-training quantization changes them.

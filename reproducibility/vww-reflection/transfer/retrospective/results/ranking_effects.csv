@@ -1,0 +1,5 @@
+rule,sample,endpoint,margin,entropy,denominator,delta,delta_pp,low_pp,high_pp
+val_F1,confirm,correct_both_views_total,21160,21150,24000,10,0.0416666666667,-0.0375,0.116666666667
+val_F1,confirm,D,164,164,12000,0,0,-0.166666666667,0.141666666667
+val_FPR05,confirm,correct_both_views_total,20905,20925,24000,-20,-0.0833333333333,-0.266666666667,0.108333333333
+val_FPR05,confirm,D,95,451,12000,-356,-2.96666666667,-3.375,-2.50833333333

@@ -31,36 +31,61 @@ def prepare(row, target, coco, client):
     name = path.name
     folder = name.split("_")[1]
     src = coco / folder / name if coco else None
+
+    def resized(blob):
+        data = io.BytesIO()
+        with Image.open(io.BytesIO(blob), formats=("JPEG", "PNG")) as img:
+            img.convert("RGB").resize((128, 128), Image.Resampling.LANCZOS).save(
+                data, "JPEG"
+            )
+        return data.getvalue()
+
+    digest = row["sha256"]
+    output = None
+    mismatch = False
     if src and src.is_file():
-        blob = src.read_bytes()
-    elif client:
-        blob = None
-        urls = [
+        local = resized(src.read_bytes())
+        if sha(local) == digest:
+            output = local
+        else:
+            mismatch = True
+    if output is None and client is not None:
+        import httpx
+
+        # IVANO-03 is disjoint from the repository's historical test folder.
+        # A reissued 2017 image can occur in either 2017 split. Only an exact
+        # digest match after the original transformation is accepted.
+        mirrors = [
             f"https://s3.amazonaws.com/images.cocodataset.org/{folder}/{name}",
+            f"https://s3.us-east-1.amazonaws.com/images.cocodataset.org/{folder}/{name}",
             f"https://s3.amazonaws.com/images.cocodataset.org/train2017/{name[-16:]}",
+            f"https://s3.amazonaws.com/images.cocodataset.org/val2017/{name[-16:]}",
             f"https://images.cocodataset.org/{folder}/{name}",
         ]
-        for url in urls:
-            try:
-                reply = client.get(url)
-                if reply.status_code == 200 and reply.content[:2] == b"\xff\xd8":
-                    blob = reply.content
+        for attempt in range(3):
+            if attempt:
+                time.sleep(2 ** (attempt - 1))
+            for url in mirrors:
+                try:
+                    reply = client.get(url)
+                    # An official .jpg URL may return PNG bytes (COCO ID 320612).
+                    # Decode by content, then authenticate the prepared JPEG.
+                    if reply.status_code != 200:
+                        continue
+                    candidate = resized(reply.content)
+                except (OSError, ValueError, httpx.HTTPError):
+                    continue
+                if sha(candidate) == digest:
+                    output = candidate
                     break
-            except Exception:
-                continue
-        if not blob:
-            return "missing " + rel
-    else:
-        return "missing " + rel
-    data = io.BytesIO()
-    with Image.open(io.BytesIO(blob)) as img:
-        img.convert("RGB").resize((128, 128), Image.Resampling.LANCZOS).save(
-            data, format="JPEG"
-        )
-    if sha(data.getvalue()) != row["sha256"]:
-        return "mismatch " + rel
+                mismatch = True
+            if output is not None:
+                break
+    if output is None:
+        return ("mismatch " if mismatch else "missing ") + rel
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data.getvalue())
+    with path.open("xb") as f:
+        f.write(output)
     return "ok"
 
 
@@ -85,7 +110,8 @@ if __name__ == "__main__":
         client = httpx.Client(
             proxy=os.environ.get("HTTPS_PROXY"),
             verify=ssl.create_default_context(cafile=os.environ.get("SSL_CERT_FILE")),
-            timeout=25,
+            timeout=35,
+            follow_redirects=True,
         )
     with args.manifest.open() as f:
         rows = list(csv.DictReader(f))

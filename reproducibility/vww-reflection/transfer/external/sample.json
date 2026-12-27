@@ -1,0 +1,27 @@
+{
+  "n": 6971,
+  "positive": 3460,
+  "distribution": {
+    "0": {
+      "rows": 1743,
+      "positive": 867
+    },
+    "8": {
+      "rows": 1743,
+      "positive": 854
+    },
+    "16": {
+      "rows": 1743,
+      "positive": 871
+    },
+    "24": {
+      "rows": 1742,
+      "positive": 868
+    }
+  },
+  "formats": {
+    "PNG/RGB": 6971
+  },
+  "manifest_sha256": "049d6b93a6f0b5f9cc63274bfed522bced9d7bd912993219ca4a9fb41e6124ea",
+  "npy_sha256": "25a5742961ab6d4b53127999908990dc8b0418ab4ce2867ddd88e9be213d37c3"
+}

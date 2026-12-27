@@ -1,0 +1,4 @@
+label_rule,n,relabeled,among_disagreements,among_changes,among_corrections,among_damages,corrected,damaged,correct_single,correct_selective,delta_pp
+label,2000,0,0,0,0,0,44,17,1765,1792,1.35
+bbox_label,2000,55,7,4,2,2,44,17,1730,1757,1.35
+individual_label,2000,16,1,0,0,0,44,17,1771,1798,1.35
