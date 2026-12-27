@@ -1,0 +1,43 @@
+{
+  "A": {
+    "box_rule_differences": 21,
+    "exclude_crowd_differences": 9,
+    "n": 1024
+  },
+  "B": {
+    "box_rule_differences": 24,
+    "exclude_crowd_differences": 5,
+    "n": 1024
+  },
+  "excluded": {
+    "dhash": 10,
+    "same_blob": 3
+  },
+  "holdout": {
+    "box_rule_differences": 55,
+    "exclude_crowd_differences": 16,
+    "n": 2000
+  },
+  "holdout_sha256": "a5787c9dd9c3faacae19adddcb76265874f77204b5199e0a141c799eddaafe53",
+  "min_retained_hamming": 5,
+  "pool_by_label": [
+    6729,
+    3254
+  ],
+  "reference_images_dhash": 108830,
+  "test": {
+    "box_rule_differences": 79,
+    "exclude_crowd_differences": 23,
+    "n": 4000
+  },
+  "train": {
+    "box_rule_differences": 2108,
+    "exclude_crowd_differences": 557,
+    "n": 100000
+  },
+  "val": {
+    "box_rule_differences": 101,
+    "exclude_crowd_differences": 20,
+    "n": 4830
+  }
+}

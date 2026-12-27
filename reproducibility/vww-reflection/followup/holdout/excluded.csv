@@ -1,0 +1,14 @@
+label,rank,coco_id,reason,reference,distance
+0,138,245139,dhash,train/440105,4
+0,192,400264,dhash,test/80428,1
+0,521,304250,dhash,train/487528,2
+0,584,328327,dhash,train/488232,3
+0,792,390814,dhash,train/141664,4
+0,842,401270,dhash,val/395843,4
+0,844,138904,dhash,train/564271,4
+1,13,573795,same_blob,test/426642,0
+1,336,311324,dhash,train/122064,4
+1,381,246815,dhash,train/496485,2
+1,419,446141,same_blob,train/407259,0
+1,581,397819,same_blob,train/578492,0
+1,696,132838,dhash,train/130074,4
