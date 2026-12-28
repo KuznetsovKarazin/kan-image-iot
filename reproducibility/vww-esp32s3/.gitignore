@@ -1,0 +1,7 @@
+__pycache__/
+acquire/work/frames/
+acquire/logs/
+WakeS3/vww_weights.h
+*.bin
+*.pt
+*.rgb

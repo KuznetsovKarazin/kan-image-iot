@@ -1,0 +1,10 @@
+{
+  "build_id": "444497a18434566576c4",
+  "sources": {
+    "WakeS3.ino": "a9cebea0ecbb89a0e4c2b6e3109f5cb0f7c224855df723e5086988a395b41514",
+    "vww_core.cpp": "1c1504bdf505d7fadc9a294707d92d534d623229fb2beb8aa3beca4885d30fce",
+    "vww_core.h": "8ae5cfebb7c874878dde84a67da4c5fba5333362bea46df255d69c6552b52d1d",
+    "vww_weights.h": "5e69d2908f2fbb085d3a84d4b2be4290b9e24d3f96f98abc4d5bcee38776efa5"
+  },
+  "checkpoint": "562ee335894da994f35c56f7bfe3cd09fce36150991bfd005adb6c6fcfbbe9b0"
+}
